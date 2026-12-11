@@ -122,6 +122,7 @@ jobs:
           OWNKIT_ASSETS: ${{ github.workspace }}/assets
         run: |
           set -e
+          python3 -m pip install --quiet pillow
           python3 download_polyhaven.py
           python3 scripts/downscale_textures.py
           touch assets/.downscaled
