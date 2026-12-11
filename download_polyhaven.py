@@ -54,8 +54,10 @@ def download(url, dest, expected_size=None, expected_md5=None):
     if os.path.exists(dest) and expected_size and os.path.getsize(dest) == expected_size:
         if not expected_md5 or md5_of(dest) == expected_md5:
             return True, f"already on disk, verified {expected_size} bytes"
+    last_err = None
     for attempt in (1, 2):
         try:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
                 while True:
@@ -72,11 +74,12 @@ def download(url, dest, expected_size=None, expected_md5=None):
                 raise ValueError("md5 mismatch")
             return True, f"ok {sz} bytes"
         except Exception as e:
+            last_err = e
             print(f"  attempt {attempt} failed {os.path.basename(dest)}: {e}", flush=True)
             if os.path.exists(dest):
                 os.remove(dest)
             time.sleep(3)
-    return False, f"failed after 2 attempts: {e}"
+    return False, f"failed after 2 attempts: {last_err}"
 
 def check_info(slug):
     try:
