@@ -53,7 +53,8 @@
 #     and a SECOND stronger plaster blotch pass (bigger blotches, wider ramp
 #     0.62->1.28) + brick facade included.
 #  5. GROUND: cobblestone extended into the mid-field (z -1..4, joining the e4
-#     foreground plaza), 3 dark damp patches with low roughness, +73 scatter
+#     foreground plaza), +73 scatter (no damp patches — v5.3 deleted them after
+#     two failed renders: mirror-white, then near-black sinkholes in daylight).
 #     (leaves/pebbles/tufts/bricks) placed ABOVE the new cobble level.
 #  6. TREES: +20 bigger leaf cards per built plane tree (outer ellipsoid) +
 #     crossed-card canopy clusters (volume without the black-sphere bug), and a
@@ -383,21 +384,16 @@ for _slug in ('white_plaster_rough_01', 'yellow_plaster', 'grey_plaster',
 print('e5: stronger plaster blotch (2nd pass) on', _blotch2_n, 'materials')
 _bump5('facade', _sill_n + _course_n + _louv_n + _fold_n)
 
-# ================= 5. GROUND: cobble the mid-field + damp + scatter ==============
+# ================= 5. GROUND: cobble the mid-field + scatter ======================
 obj('cobble_mid', g_plane(16, 5), mat_pbr('cobblestone_01', uv_scale=10.0),
     (0.5, 0.03, 1.5), (-P2, 0, 0), parent=ST, ink=0)
 print('e5: mid-field cobblestone added (16x5m, z -1..4, joins foreground plaza)')
 _bump5('ground_cobble', 1)
 
-_DAMP_M = mat_toon('#33291f', 0.55, 0.05)
-for _dx, _dz, _sx, _sz, _ry in ((3.5, 1.0, 1.6, 1.0, 0.4),
-                                (-4.0, 6.5, 1.9, 1.2, 1.1),
-                                (6.0, 3.5, 1.3, 0.9, 2.2)):
-    _o = obj('damp', g_circle(1.0, 24), _DAMP_M, (_dx, 0.055, _dz),
-             (-P2, 0, _ry), parent=ST, ink=0, share='damp')
-    _o.scale = (_sx, _sz, 1.0)
-    _bump5('ground_damp', 1)
-print('e5: 3 damp patches added (dark, low roughness, where lamps/light justify)')
+# Damp patches DELETED (v5.3): two attempts failed on real frames — first as
+# mirror-white (roughness 0.12), then as near-black ellipses in daylight
+# (f0060/f0090/f0040 read as sinkholes). A flat dark disc cannot read as damp
+# without a proper wetness shader; the cobble + scatter carry the ground now.
 
 # scatter ABOVE the new cobble level (e2's leaf/pebble sit at dirt level 0.025)
 def _leaf_mid(x, z):
