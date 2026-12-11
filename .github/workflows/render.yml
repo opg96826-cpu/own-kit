@@ -1,0 +1,157 @@
+# Render own-kit frames on GitHub-hosted runners (CPU-only, EEVEE via lavapipe).
+#
+# Why: full 315-frame render without Kaggle. Public repo = free Actions minutes.
+# Each job installs Blender 5.3.1, downloads the free Poly Haven assets (cached),
+# rebuilds the scene from blender/parts/ (whatever is on main at run time) and
+# renders its frame range, uploading the frames as a workflow artifact.
+#
+# Usage (Actions tab -> Render own-kit frames -> Run workflow):
+#   mode=test   -> 1 job, frames 0,150,280 at half res (verify the path first)
+#   mode=full   -> `shards` parallel jobs over frames 0-314 at full res
+#   frames=...  -> single job, exact spec (e.g. 0 or 0,60,150) at full res
+# After the run: download the frames-* artifacts, merge into frames/, assemble:
+#   bash scripts/assemble.sh demo-ownkit-v1.mp4
+name: Render own-kit frames
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test = frames 0,150,280 at half res; full = frames 0-314 across shards at full res'
+        type: choice
+        options: [test, full]
+        default: test
+      frames:
+        description: 'Optional exact frame spec (e.g. 0 or 0,60,150) — single job at full res, overrides mode'
+        type: string
+        default: ''
+      shards:
+        description: 'Parallel jobs for full mode'
+        type: number
+        default: 20
+      samples:
+        description: 'EEVEE render samples'
+        type: number
+        default: 16
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      scale: ${{ steps.plan.outputs.scale }}
+    steps:
+      - id: plan
+        env:
+          INPUT_FRAMES: ${{ inputs.frames }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SHARDS: ${{ inputs.shards }}
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          frames = os.environ.get('INPUT_FRAMES', '').strip()
+          mode = os.environ.get('INPUT_MODE', 'test')
+          shards = int(os.environ.get('INPUT_SHARDS', '20') or 20)
+          if frames:
+              matrix = [{"shard": 0, "spec": frames}]
+              scale = "1.0"
+          elif mode == 'test':
+              matrix = [{"shard": 0, "spec": "0,150,280"}]
+              scale = "0.5"
+          else:
+              total, n = 315, max(1, shards)
+              chunk = -(-total // n)
+              matrix = []
+              for i in range(n):
+                  a = i * chunk
+                  if a >= total:
+                      break
+                  b = min(a + chunk - 1, total - 1)
+                  matrix.append({"shard": i, "spec": f"{a}-{b}"})
+              scale = "1.0"
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"matrix={json.dumps(matrix)}\nscale={scale}\n")
+          print('matrix:', json.dumps(matrix), 'scale:', scale)
+          EOF
+
+  render:
+    needs: setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Blender 5.3.1
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.3.1-linux-x64
+
+      - name: Install Blender 5.3.1
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p ~/blender && cd ~/blender
+          URL=https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+          curl -fL -o blender.tar.xz "$URL" || curl -fL -o blender.tar.xz https://ftp.nluug.nl/pub/graphics/blender/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+          tar -xf blender.tar.xz && rm blender.tar.xz
+          ./blender-5.3.1-linux-x64/blender --version
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxrender1 libxrandr2 libxxf86vm1 libxfixes3 libxcursor1 libgl1 mesa-vulkan-drivers || true
+
+      - name: Cache Poly Haven assets
+        id: cache-assets
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: ownkit-assets-${{ hashFiles('assets/MANIFEST.md', 'download_polyhaven.py') }}
+
+      - name: Download + downscale assets
+        if: steps.cache-assets.outputs.cache-hit != 'true'
+        env:
+          OWKKIT_ASSETS: ${{ github.workspace }}/assets
+        run: |
+          set -e
+          python3 download_polyhaven.py
+          python3 scripts/downscale_textures.py
+          touch assets/.downscaled
+
+      - name: Build scene from parts
+        run: python3 blender/build.py
+
+      - name: Detect lavapipe Vulkan ICD
+        run: |
+          ls /usr/share/vulkan/icd.d/ || true
+          if [ -f /usr/share/vulkan/icd.d/lvp_icd.json ]; then
+            echo "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json" >> "$GITHUB_ENV"
+          elif [ -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+            echo "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers
+            ICD=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+            echo "VK_ICD_FILENAMES=$ICD" >> "$GITHUB_ENV"
+          fi
+          cat "$GITHUB_ENV" | grep VK_ICD || true
+
+      - name: Render frames ${{ matrix.spec }}
+        env:
+          OWKKIT_ASSETS: ${{ github.workspace }}/assets
+        run: |
+          BLENDER="$HOME/blender/blender-5.3.1-linux-x64/blender" \
+            bash scripts/render_all.sh "${{ matrix.spec }}" "${{ needs.setup.outputs.scale }}" "${{ inputs.samples }}"
+
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-shard-${{ matrix.shard }}
+          path: frames/*.jpg
+          if-no-files-found: error
+          retention-days: 7

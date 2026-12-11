@@ -6,7 +6,7 @@ the 2k glTF set (Blender imports .gltf natively). Recorded as substitution.
 """
 import json, os, sys, hashlib, time, urllib.request, urllib.error
 
-BASE = os.path.expanduser("~/workspace/ricks-clips-style/own-kit/assets")
+BASE = os.environ.get("OWNKIT_ASSETS", os.path.expanduser("~/workspace/ricks-clips-style/own-kit/assets"))
 UA = {"User-Agent": "own-kit-builder/1.0"}
 API = "https://api.polyhaven.com"
 # Proxy only when explicitly requested (this VM's egress proxy). On Kaggle
