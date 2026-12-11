@@ -37,6 +37,10 @@ on:
         description: 'Sunset HDRI rotation override in degrees (e.g. 210) — empty = code default 218; used by the v5 sun-disc sweep'
         type: string
         default: ''
+      tilt:
+        description: 'Sunset HDRI tilt override in degrees (e.g. 12 or -12) — lifts/lowers the sun apparent elevation; empty = 0'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -152,6 +156,7 @@ jobs:
         env:
           OWNKIT_ASSETS: ${{ github.workspace }}/assets
           OWKKT_HROT: ${{ inputs.hrot }}
+          OWKKT_TILT: ${{ inputs.tilt }}
         run: |
           BLENDER="$HOME/blender/blender-5.3.1-linux-x64/blender" \
             bash scripts/render_all.sh "${{ matrix.spec }}" "${{ needs.setup.outputs.scale }}" "${{ inputs.samples }}"

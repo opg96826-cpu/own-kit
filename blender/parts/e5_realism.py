@@ -19,12 +19,28 @@
 #     gap. Facades block the disc at every other azimuth (ray crosses the
 #     facade row at 4.71 m < facade tops 4.8-7 m), so the tower gap is the only
 #     opening — rot 200 (x=13%) is behind facades, not tried.
+#     PROOF RESULT (runs 48830161297-48830199313): the disc MOVES with hrot as
+#     predicted (glow left at 210, centre 218, right gold strip at 222) but NO
+#     crisp disc appears at any rotation — only diffuse glow. The 3.6-deg sun
+#     is always half-clipped by a facade roof or lattice member; the v4 Cycles
+#     sweep measured the disc in an EMPTY sky and never checked occlusion.
+#     FIX 2: tilt the HDRI itself (OWKKT_TILT env, MAP_NODE rotation.x) to lift
+#     the sun's apparent elevation clear of the roofs (~+12 deg puts it ~15
+#     deg up, well above the 4.8-7 m facades). Rotating an HDRI to place the sun
+#     is standard practice; the sun stays a real HDRI sun, and the sun lamp is
+#     re-aimed to match once the winning tilt sign is proven on a real frame.
+#     The horizon tilt this causes is invisible: the horizon is occluded by
+#     facades/tower in every hero/cheer frame.
 #  2. CHEER EXPOSURE: fill 10 -> 26 hero / 32 cheer, cheer exposure 0.1 -> 0.45,
 #     sun 2.6 -> 3.0, HDRI strength 1.1 hero / 1.2 cheer, lamp lights 30 -> 60 W
 #     with cutoff 12 m. Characters are emissive cards: fill cannot blow them out.
 #  3. ARCHES: the 0.28-radius smooth tube is deleted and rebuilt as a real
-#     lattice girder per side: two 0.07 rails (offset +/-0.18), cross struts at
-#     every sample point, alternating X diagonals, rivet spheres on the outer rail.
+#     in-plane lattice truss per side: two 0.08 chords (on the curve + 0.35
+#     toward the arch interior), cross struts at every sample point, alternating
+#     X diagonals, rivet spheres on the outer chord. (v5.1 fix: the first
+#     rebuild offset the rails along the FACE NORMAL, so they overlapped from
+#     the front camera and still read as one fat band — the separation must be
+#     IN the arch plane to read face-on.)
 #  4. FACADES: modelled sills under all 18 windows, string courses at floor
 #     lines, louvre bars on shutters, fold bars + scalloped valance on awnings,
 #     and a SECOND stronger plaster blotch pass (bigger blotches, wider ramp
@@ -52,7 +68,7 @@ E5_COUNTS = {}
 def _bump5(cat, n=1):
     E5_COUNTS[cat] = E5_COUNTS.get(cat, 0) + n
 
-# ================= 0. HROT OVERRIDE (GitHub sun sweep) ============================
+# ================= 0. HROT / TILT OVERRIDES (GitHub sun sweep) ====================
 _HROT_ENV = os.environ.get('OWKKT_HROT', '').strip()
 if _HROT_ENV:
     try:
@@ -62,6 +78,13 @@ if _HROT_ENV:
         print(f'e5: OWKKT_HROT override: hero/cheer hrot={_hv}')
     except Exception as _e:
         print('e5 WARN bad OWKKT_HROT:', _HROT_ENV, _e)
+_TILT = 0.0
+try:
+    _TILT = float(os.environ.get('OWKKT_TILT', '0') or 0)
+except Exception:
+    pass
+if _TILT:
+    print(f'e5: OWKKT_TILT override: sunset HDRI tilt={_TILT} deg')
 
 # ================= 1+2+8b. SUN / CHEER / SKY-SAT: wrap apply_shot_light ===========
 _orig5_apply = apply_shot_light
@@ -106,6 +129,12 @@ def apply_shot_light(sid):
         S.view_settings.exposure = 0.45
         sun.data.energy = 3.0
         W.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.2
+    if sid in ('hero', 'cheer') and _TILT:
+        # lift (or lower, sign proven on GitHub) the HDRI sun's apparent
+        # elevation; day shots keep rotation (0,0,hrot). The sun lamp is left
+        # at e4's aim for the proof runs and re-aimed once the sign is proven.
+        MAP_NODE.inputs['Rotation'].default_value = (
+            math.radians(_TILT), 0, math.radians(PHYS_RIG[sid]['hrot']))
     _sky_sat(sid)
 
 # lamp lights: brighter, longer reach (facade bases in hero/cheer)
@@ -161,25 +190,42 @@ for _i in range(4):
         _pts.append(_mid - _span * math.cos(_th) + _up * math.sin(_th))
     _outer = [p + _out * 0.18 for p in _pts]
     _inner = [p - _out * 0.18 for p in _pts]
-    # two thin rails (were one 0.28 fat tube)
-    obj('arch_rail_o', g_tube(_outer, 0.07, 8), [IRON], parent=TOWER_GROUP, ink=0)
-    obj('arch_rail_i', g_tube(_inner, 0.07, 8), [IRON], parent=TOWER_GROUP, ink=0)
+    # IN-PLANE truss (the fix that matters): the two chords must be separated
+    # WITHIN the arch plane (toward the arch interior), not along the face
+    # normal (toward the camera) — the old offset overlapped from the front and
+    # still read as one fat band. Chord 2 = pts shifted 0.35 along the in-plane
+    # normal (down at the apex, toward centre at the springings).
+    _chord2 = []
+    for _j in range(9):
+        _tan = (Vector(_pts[min(_j + 1, 8)]) - Vector(_pts[max(_j - 1, 0)])).normalized()
+        _nin = _out.cross(_tan)
+        if _nin.length < 1e-6:
+            _nin = Vector((0, -1, 0))
+        _nin.normalize()
+        # _out x tangent points DOWN at the apex for the front arch; if it
+        # points up, flip it (interior of the arch is always downward here).
+        if _nin.y > 0:
+            _nin = -_nin
+        _chord2.append(Vector(_pts[_j]) + _nin * 0.35)
+    # two chords: outer (on the curve) + inner (0.35 toward the interior)
+    obj('arch_rail_o', g_tube(_pts, 0.08, 8), [IRON], parent=TOWER_GROUP, ink=0)
+    obj('arch_rail_i', g_tube(_chord2, 0.08, 8), [IRON], parent=TOWER_GROUP, ink=0)
     _arch_n += 2
     for _j in range(9):
-        # cross strut between the rails at every sample point
-        beam(_outer[_j], _inner[_j], 0.05, IRON, TOWER_GROUP, 'arch_strut')
+        # cross strut between the chords at every sample point (in-plane)
+        beam(Vector(_pts[_j]), _chord2[_j], 0.06, IRON, TOWER_GROUP, 'arch_strut')
         _arch_n += 1
-        # rivet on the outer face of the outer rail
-        obj('arch_rivet', g_sphere(0.035, 8, 6), IRON,
-            _outer[_j] + _out * 0.08, parent=TOWER_GROUP, ink=0,
+        # rivet on the outer face of the outer chord
+        obj('arch_rivet', g_sphere(0.04, 8, 6), IRON,
+            Vector(_pts[_j]) + _out * 0.09, parent=TOWER_GROUP, ink=0,
             share='archrivet', smooth=True)
         _arch_n += 1
     for _j in range(8):
-        # alternating X diagonals between the rails
+        # alternating X diagonals between the chords (in-plane, visible face-on)
         if _j % 2 == 0:
-            beam(_outer[_j], _inner[_j + 1], 0.04, IRON, TOWER_GROUP, 'arch_x')
+            beam(Vector(_pts[_j]), _chord2[_j + 1], 0.05, IRON, TOWER_GROUP, 'arch_x')
         else:
-            beam(_inner[_j], _outer[_j + 1], 0.04, IRON, TOWER_GROUP, 'arch_x')
+            beam(_chord2[_j], Vector(_pts[_j + 1]), 0.05, IRON, TOWER_GROUP, 'arch_x')
         _arch_n += 1
 print('e5: lattice arches rebuilt:', _arch_n, 'objects (2 rails + struts + X + rivets per side)')
 _bump5('arch_lattice', _arch_n)
@@ -325,7 +371,7 @@ obj('cobble_mid', g_plane(16, 5), mat_pbr('cobblestone_01', uv_scale=10.0),
 print('e5: mid-field cobblestone added (16x5m, z -1..4, joins foreground plaza)')
 _bump5('ground_cobble', 1)
 
-_DAMP_M = mat_toon('#2e2a28', 0.12, 0.6)
+_DAMP_M = mat_toon('#33291f', 0.55, 0.05)
 for _dx, _dz, _sx, _sz, _ry in ((3.5, 1.0, 1.6, 1.0, 0.4),
                                 (-4.0, 6.5, 1.9, 1.2, 1.1),
                                 (6.0, 3.5, 1.3, 0.9, 2.2)):
