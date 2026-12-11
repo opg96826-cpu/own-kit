@@ -22,7 +22,7 @@ on:
         options: [test, full]
         default: test
       frames:
-        description: 'Optional exact frame spec (e.g. 0 or 0,60,150) — single job at full res, overrides mode'
+        description: 'Exact frame list (e.g. 0,20,40) — one parallel job per frame at full res, overrides mode'
         type: string
         default: ''
       shards:
@@ -56,7 +56,9 @@ jobs:
           mode = os.environ.get('INPUT_MODE', 'test')
           shards = int(os.environ.get('INPUT_SHARDS', '20') or 20)
           if frames:
-              matrix = [{"shard": 0, "spec": frames}]
+              # One parallel job per frame (max parallelism, fastest wall clock)
+              specs = [s.strip() for s in frames.split(',') if s.strip()]
+              matrix = [{"shard": i, "spec": s} for i, s in enumerate(specs)]
               scale = "1.0"
           elif mode == 'test':
               matrix = [{"shard": 0, "spec": "0,150,280"}]
