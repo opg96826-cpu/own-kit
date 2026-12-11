@@ -2409,6 +2409,13 @@ print('e4 DONE: HDRI=TexEnvironment, sunset hrot=218 + low 8-deg sun, iron rust-
 #     re-aimed to match once the winning tilt sign is proven on a real frame.
 #     The horizon tilt this causes is invisible: the horizon is occluded by
 #     facades/tower in every hero/cheer frame.
+#     PROOF RESULT 2 (runs 48832531791/48832539184): tilt +12 pushes the sun
+#     BELOW the horizon (dull grey sky, no glow); tilt -12 LIFTS it — rich
+#     golden sky, bright glow behind the upper tower. PROOF RESULT 3 (runs
+#     48834058154/48834066638): hrot 210 + tilt -12 puts a CRISP bright
+#     sun disc in open sky at upper-left (x~15%, y~28%); hrot 225 + tilt -12
+#     also works (upper-right). WINNER BAKED IN BELOW: hrot 210, tilt -12,
+#     sun lamp re-aimed to elevation 20 deg to match the visible sun.
 #  2. CHEER EXPOSURE: fill 10 -> 26 hero / 32 cheer, cheer exposure 0.1 -> 0.45,
 #     sun 2.6 -> 3.0, HDRI strength 1.1 hero / 1.2 cheer, lamp lights 30 -> 60 W
 #     with cutoff 12 m. Characters are emissive cards: fill cannot blow them out.
@@ -2446,7 +2453,12 @@ E5_COUNTS = {}
 def _bump5(cat, n=1):
     E5_COUNTS[cat] = E5_COUNTS.get(cat, 0) + n
 
-# ================= 0. HROT / TILT OVERRIDES (GitHub sun sweep) ====================
+# ================= 0. HROT / TILT (GitHub sun sweep WINNER baked in) ===============
+# Winner (proven on real GitHub EEVEE frames, runs 48834058154/48834066638):
+# hrot 210 + tilt -12 = crisp sun disc in open sky, upper-left. Env overrides
+# still work for further sweeps; empty env = baked winner.
+_HROT_DEF = 210.0
+_TILT_DEF = -12.0
 _HROT_ENV = os.environ.get('OWKKT_HROT', '').strip()
 if _HROT_ENV:
     try:
@@ -2456,13 +2468,17 @@ if _HROT_ENV:
         print(f'e5: OWKKT_HROT override: hero/cheer hrot={_hv}')
     except Exception as _e:
         print('e5 WARN bad OWKKT_HROT:', _HROT_ENV, _e)
-_TILT = 0.0
+else:
+    PHYS_RIG['hero']['hrot'] = _HROT_DEF
+    PHYS_RIG['cheer']['hrot'] = _HROT_DEF
+_TILT = _TILT_DEF
 try:
-    _TILT = float(os.environ.get('OWKKT_TILT', '0') or 0)
-except Exception:
-    pass
-if _TILT:
-    print(f'e5: OWKKT_TILT override: sunset HDRI tilt={_TILT} deg')
+    _env_tilt = os.environ.get('OWKKT_TILT', '').strip()
+    if _env_tilt:
+        _TILT = float(_env_tilt)
+except Exception as _e:
+    print('e5 WARN bad OWKKT_TILT:', _e)
+print(f'e5: sunset hrot={PHYS_RIG["hero"]["hrot"]} tilt={_TILT} (winner baked in)')
 
 # ================= 1+2+8b. SUN / CHEER / SKY-SAT: wrap apply_shot_light ===========
 _orig5_apply = apply_shot_light
@@ -2509,10 +2525,12 @@ def apply_shot_light(sid):
         W.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.2
     if sid in ('hero', 'cheer') and _TILT:
         # lift (or lower, sign proven on GitHub) the HDRI sun's apparent
-        # elevation; day shots keep rotation (0,0,hrot). The sun lamp is left
-        # at e4's aim for the proof runs and re-aimed once the sign is proven.
+        # elevation; day shots keep rotation (0,0,hrot). Sun lamp re-aimed to
+        # match the visible sun: elevation 8 - _TILT (20 deg at tilt -12),
+        # i.e. rotation (82 + _TILT, 0, 190), keeping e4's azimuth 100 deg.
         MAP_NODE.inputs['Rotation'].default_value = (
             math.radians(_TILT), 0, math.radians(PHYS_RIG[sid]['hrot']))
+        sun.rotation_euler = (math.radians(82 + _TILT), 0, math.radians(190))
     _sky_sat(sid)
 
 # lamp lights: brighter, longer reach (facade bases in hero/cheer)
