@@ -4,15 +4,16 @@
 import glob as _glob
 
 def _assets_dir():
-    d = arg('--assets', '')
+    d = arg('--assets', '') or os.environ.get('OWNKIT_ASSETS', '')
     if d:
         return os.path.abspath(d)
     here = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() and __file__ else ''
     for cand in (os.path.join(here, 'assets'),
-                 '/home/hatch/workspace/ricks-clips-style/own-kit/assets'):
+                 os.path.join(here, '..', '..', 'assets')):
+        cand = os.path.normpath(cand)
         if os.path.isdir(cand):
             return cand
-    return '/home/hatch/workspace/ricks-clips-style/own-kit/assets'
+    return os.path.normpath(os.path.join(here, '..', '..', 'assets'))
 ASSETS = _assets_dir()
 
 def _find_tex(slug, kind):
