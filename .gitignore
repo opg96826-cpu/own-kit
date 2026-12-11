@@ -1,0 +1,7 @@
+assets/
+frames/
+node_modules
+__pycache__/
+*.blend
+*.blend1
+/tmp/
