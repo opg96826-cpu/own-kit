@@ -96,6 +96,53 @@ def mat_pbr(slug, uv_scale=1.0, metallic=0.0, rough_mul=1.0, tint=None):
         nt.links.new(rm.outputs[0], b.inputs['Roughness'])
     else:
         b.inputs['Roughness'].default_value = 0.75 * rough_mul
+    # Ambient occlusion: real cavity darkening, multiplied into the albedo
+    # (kills the flat washed-out look on plaster / stone / dirt).
+    ao = _find_tex(slug, 'ao')
+    if ao:
+        atex = nt.nodes.new('ShaderNodeTexImage')
+        atex.image = bpy.data.images.load(ao, check_existing=True)
+        atex.image.colorspace_settings.name = 'Non-Color'
+        if uv_scale != 1.0:
+            nt.links.new(mp.outputs[0], atex.inputs[0])
+        else:
+            tc4 = nt.nodes.new('ShaderNodeTexCoord')
+            nt.links.new(tc4.outputs['UV'], atex.inputs[0])
+        amx = nt.nodes.new('ShaderNodeMixRGB')
+        amx.blend_type = 'MULTIPLY'; amx.inputs[0].default_value = 0.85
+        # re-route: albedo -> AO multiply -> BSDF base colour
+        for ln in list(b.inputs['Base Color'].links):
+            nt.links.remove(ln)
+        amx.inputs[1].default_value = (1.0, 1.0, 1.0, 1.0)
+        nt.links.new(tex.outputs['Color'], amx.inputs[1])
+        nt.links.new(atex.outputs['Color'], amx.inputs[2])
+        nt.links.new(amx.outputs[0], b.inputs['Base Color'])
+        if tint:
+            # tint was baked into Base Color default; re-apply as multiply instead
+            tm = nt.nodes.new('ShaderNodeMixRGB')
+            tm.blend_type = 'MULTIPLY'; tm.inputs[0].default_value = 1.0
+            tm.inputs[2].default_value = hexc(tint)
+            nt.links.new(amx.outputs[0], tm.inputs[1])
+            nt.links.new(tm.outputs[0], b.inputs['Base Color'])
+    # Displacement as bump: real surface relief on iron / bark / cobble / dirt.
+    disp = _find_tex(slug, 'disp')
+    if disp:
+        dtex = nt.nodes.new('ShaderNodeTexImage')
+        dtex.image = bpy.data.images.load(disp, check_existing=True)
+        dtex.image.colorspace_settings.name = 'Non-Color'
+        if uv_scale != 1.0:
+            nt.links.new(mp.outputs[0], dtex.inputs[0])
+        else:
+            tc5 = nt.nodes.new('ShaderNodeTexCoord')
+            nt.links.new(tc5.outputs['UV'], dtex.inputs[0])
+        bp = nt.nodes.new('ShaderNodeBump')
+        bp.inputs['Strength'].default_value = 0.35
+        try: bp.inputs['Distance'].default_value = 0.03
+        except Exception: pass
+        nt.links.new(dtex.outputs['Color'], bp.inputs['Height'])
+        if nor:
+            nt.links.new(nm.outputs['Normal'], bp.inputs['Normal'])
+        nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     MATS[key] = m
     return m
 

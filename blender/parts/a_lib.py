@@ -135,35 +135,57 @@ def g_circle(r, seg=48):
         for l in f.loops: x, y, _ = l.vert.co; l[uv].uv = (0.5 + x / (2 * r), 0.5 + y / (2 * r))
     return bm
 def g_ring(ri, ro, seg=32):
-    bm = bmesh.new(); A = [bm.verts.new((math.cos(i / seg * 2 * math.pi) * ri, math.sin(i / seg * 2 * math.pi) * ri, 0)) for i in range(seg)]
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new()
+    A = [bm.verts.new((math.cos(i / seg * 2 * math.pi) * ri, math.sin(i / seg * 2 * math.pi) * ri, 0)) for i in range(seg)]
     B = [bm.verts.new((math.cos(i / seg * 2 * math.pi) * ro, math.sin(i / seg * 2 * math.pi) * ro, 0)) for i in range(seg)]
-    for i in range(seg): bm.faces.new([A[i], B[i], B[(i + 1) % seg], A[(i + 1) % seg]])
+    for i in range(seg):
+        f = bm.faces.new([A[i], B[i], B[(i + 1) % seg], A[(i + 1) % seg]])
+        for l in f.loops:
+            x, y, _ = l.vert.co; l[uv].uv = (0.5 + x / (2 * ro), 0.5 + y / (2 * ro))
     return bm
 def g_torus(R, r, tseg=32, rseg=8, arc=2 * math.pi):
-    bm = bmesh.new(); closed = arc >= 2 * math.pi - 1e-6; n = tseg if closed else tseg + 1; rows = []
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new(); closed = arc >= 2 * math.pi - 1e-6; n = tseg if closed else tseg + 1; rows = []
+    vmap = {}
     for i in range(n):
         a = i / tseg * arc; row = []
         for j in range(rseg):
-            b = j / rseg * 2 * math.pi; row.append(bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b))))
+            b = j / rseg * 2 * math.pi; v = bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b)))
+            row.append(v); vmap[v] = (i / tseg, j / rseg)
         rows.append(row)
     for i in range(tseg if closed else tseg):
         A, B = rows[i], rows[(i + 1) % n]
-        for j in range(rseg): bm.faces.new([A[j], B[j], B[(j + 1) % rseg], A[(j + 1) % rseg]])
+        for j in range(rseg):
+            f = bm.faces.new([A[j], B[j], B[(j + 1) % rseg], A[(j + 1) % rseg]])
+            for l in f.loops: l[uv].uv = vmap[l.vert]
     return bm
 def g_cone(r, h, seg=12, open_end=False):
-    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=not open_end, cap_tris=True, segments=seg, radius1=r, radius2=0.0, depth=h); bm_rotx(bm, -math.pi / 2); return bm
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=not open_end, cap_tris=True, segments=seg, radius1=r, radius2=0.0, depth=h, calc_uvs=True); bm_rotx(bm, -math.pi / 2); return bm
 def g_octa(r):
-    bm = bmesh.new(); P = [(r, 0, 0), (-r, 0, 0), (0, r, 0), (0, -r, 0), (0, 0, r), (0, 0, -r)]; v = [bm.verts.new(p) for p in P]
-    for a, b, c in [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]: bm.faces.new([v[a], v[b], v[c]])
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new(); P = [(r, 0, 0), (-r, 0, 0), (0, r, 0), (0, -r, 0), (0, 0, r), (0, 0, -r)]; v = [bm.verts.new(p) for p in P]
+    for a, b, c in [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]:
+        f = bm.faces.new([v[a], v[b], v[c]])
+        for l in f.loops:
+            x, y, z = l.vert.co; l[uv].uv = (0.5 + x / (2 * r), 0.5 + y / (2 * r))
     return bm
 def g_tube(pts, r, seg=8):
-    bm = bmesh.new(); rings = []
+    # UVs: u wraps the circumference, v runs along the tube in WORLD units
+    # (texture repeats every ~1 unit, so PBR rust/stone reads at real scale).
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new(); rings = []; vmap = {}
+    cum = [0.0]
+    for i in range(1, len(pts)):
+        cum.append(cum[-1] + (Vector(pts[i]) - Vector(pts[i - 1])).length)
     for i, p in enumerate(pts):
         p = Vector(p); d = (Vector(pts[min(i + 1, len(pts) - 1)]) - Vector(pts[max(i - 1, 0)])).normalized()
         up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0)); n1 = d.cross(up).normalized(); n2 = d.cross(n1)
-        rings.append([bm.verts.new(p + (n1 * math.cos(j / seg * 6.283) + n2 * math.sin(j / seg * 6.283)) * r) for j in range(seg)])
+        ring = []
+        for j in range(seg):
+            v = bm.verts.new(p + (n1 * math.cos(j / seg * 6.283) + n2 * math.sin(j / seg * 6.283)) * r)
+            ring.append(v); vmap[v] = (j / seg, cum[i])
+        rings.append(ring)
     for i in range(len(rings) - 1):
-        for j in range(seg): bm.faces.new([rings[i][j], rings[i + 1][j], rings[i + 1][(j + 1) % seg], rings[i][(j + 1) % seg]])
+        for j in range(seg):
+            f = bm.faces.new([rings[i][j], rings[i + 1][j], rings[i + 1][(j + 1) % seg], rings[i][(j + 1) % seg]])
+            for l in f.loops: l[uv].uv = vmap[l.vert]
     return bm
 MESHES = {}
 def obj(name, bm, mats, loc=(0, 0, 0), rot=(0, 0, 0), parent=None, ink=0.012, share=None, smooth=False, shadow=True):

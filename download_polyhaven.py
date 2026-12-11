@@ -16,14 +16,19 @@ if os.environ.get("USE_HATCH_PROXY") == "1":
     os.environ["http_proxy"] = "http://hatch-egress-proxy:3128"
 
 HDRIS = ["kloppenheim_06_puresky", "belfast_sunset_puresky",
-         "citrus_orchard_puresky", "autumn_field_puresky", "venice_sunset"]
+         "citrus_orchard_puresky", "autumn_field_puresky", "venice_sunset",
+         "the_sky_is_on_fire", "kiara_8_sunset"]
 # Photogrammetry trees are 7M polys / 170-640 MB each — unusable in a 6 GB VM
 # and wasteful on Kaggle; the scene builds procedural low-poly trees instead.
 SKIP_MODELS = {"fir_tree_01", "pine_tree_01", "jacaranda_tree", "quiver_tree_01"}
 TEXTURES = ["cobblestone_01", "white_plaster_rough_01", "yellow_plaster",
             "grey_plaster", "clay_roof_tiles", "rusty_painted_metal",
             "metal_plate", "park_dirt", "grass_ground", "brown_planks_03",
-            "brick_wall_02", "stone_tiles"]
+            "brick_wall_02", "stone_tiles",
+            # v2 realism upgrade (Dec 11): bark for built plane trees, extra rust
+            # variation for the tower, dirt/leaf-litter ground, aged plaster.
+            "bark_platanus", "bark_brown_01", "rusty_metal_02", "rust_coarse_01",
+            "brown_mud_leaves_01", "dry_ground_01", "worn_mossy_plasterwall"]
 MODELS = ["Barrel_01", "Barrel_02", "wooden_crate_01", "wooden_crate_02",
           "street_lamp_01", "street_lamp_02", "painted_wooden_bench",
           "fir_tree_01", "pine_tree_01", "shrub_01", "shrub_02", "rock_07",
@@ -32,7 +37,11 @@ MODELS = ["Barrel_01", "Barrel_02", "wooden_crate_01", "wooden_crate_02",
           "planter_box_01", "potted_plant_02", "old_military_crate",
           "wine_barrel_01", "hand_truck", "concrete_road_barrier",
           "jacaranda_tree", "quiver_tree_01", "grass_medium_01", "old_tyre",
-          "measuring_tape_01", "wooden_bucket_01", "barrel_03"]
+          "measuring_tape_01", "wooden_bucket_01", "barrel_03",
+          # v2 realism upgrade (Dec 11): HIGH-POLY hero trees, full poly kept.
+          # island_tree_02 1,762,064 polys / searsia_burchellii 1,427,042 /
+          # fir_sapling 433,021 (verified via /info). Instanced, never per-shot.
+          "island_tree_02", "searsia_burchellii", "fir_sapling"]
 
 LOG = {"hdris": [], "textures": [], "models": [],
        "substitutions": [], "failures": []}
@@ -173,9 +182,10 @@ for slug in TEXTURES:
                                     "reason": "slug not found; no close alternative in search"})
             continue
     files = get_json(f"{API}/files/{use_slug}")
-    # maps: albedo=Diffuse, normal=nor_gl (else nor_dx), roughness=Rough
+    # maps: albedo=Diffuse, normal=nor_gl (else nor_dx), roughness=Rough,
+    # AO + Displacement (v2: real cavity darkening + surface relief on every PBR).
     wanted = [("Diffuse", "diff"), ("nor_gl", "nor_gl"), ("nor_dx", "nor_dx"),
-              ("Rough", "rough")]
+              ("Rough", "rough"), ("AO", "ao"), ("Displacement", "disp")]
     got_any = False
     for key, tag in wanted:
         if key not in files:
@@ -201,6 +211,37 @@ for slug in TEXTURES:
     if not got_any:
         LOG["failures"].append({"slug": use_slug, "type": "texture",
                                 "reason": "no usable 2k maps in /files listing"})
+
+# ---------------- Leaf textures (from island_tree_01, 1k) ----------------
+# The tree itself is 3.7M polys (unusable) but its leaf-sheet textures are
+# perfect for our BUILT plane trees: real leaf diffuse + alpha cutout + normal.
+# These are NOT in TEXTURES (not a standalone texture asset) so fetch directly.
+try:
+    _lf = get_json(f"{API}/files/island_tree_01")
+    for _key, _tag, _fmt in [("leaves_diff", "leaves_diff", "jpg"),
+                             ("leaves_alpha", "leaves_alpha", "png"),
+                             ("leaves_nor_gl", "leaves_nor_gl", "jpg"),
+                             ("branches_diff", "branches_diff", "png")]:
+        _entry = _lf.get(_key, {}).get("1k", {}).get(_fmt)
+        if not _entry:
+            print(f"LEAF no {_key} 1k {_fmt}", flush=True)
+            LOG["failures"].append({"slug": "island_tree_01", "type": "texture",
+                                    "reason": f"leaf map {_key} missing"})
+            continue
+        _fname = f"island_tree_01_{_tag}_1k.{_fmt}"
+        _dest = os.path.join(BASE, "textures", _fname)
+        print(f"LEAF {_tag} -> {_fname} ({_entry['size']/1048576:.2f} MB)", flush=True)
+        _ok, _msg = download(_entry["url"], _dest, _entry.get("size"), _entry.get("md5"))
+        if _ok:
+            record("textures", "island_tree_01", _dest, os.path.getsize(_dest),
+                   _entry["url"], f"leaf map={_tag} (tree itself 3.7M polys, unusable)")
+        else:
+            LOG["failures"].append({"slug": "island_tree_01", "type": "texture",
+                                    "reason": f"leaf {_tag}: {_msg}"})
+except Exception as _e:
+    print(f"LEAF fetch failed: {_e}", flush=True)
+    LOG["failures"].append({"slug": "island_tree_01", "type": "texture",
+                            "reason": f"leaf fetch: {_e}"})
 
 # ---------------- Models (glTF 2k set) ----------------
 for slug in MODELS:

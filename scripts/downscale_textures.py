@@ -15,6 +15,26 @@ from PIL import Image
 BASE = os.path.join(os.path.dirname(__file__), '..', 'assets')
 DRY = '--dry-run' in sys.argv
 
+# v2 realism upgrade: HERO surfaces keep full 2K (ultra-realistic textures bar) —
+# a few 2K textures cost ~64 MB RAM each as float32, affordable on the 16 GB runner.
+# Everything else stays 1024 (shared) / 512 (props). Hero trees keep 1024 textures.
+HERO_2K = {'rusty_painted_metal', 'rust_coarse_01', 'bark_platanus', 'park_dirt',
+           'brown_mud_leaves_01', 'cobblestone_01', 'worn_mossy_plasterwall'}
+HERO_MODELS_1K = {'island_tree_02', 'searsia_burchellii', 'fir_sapling'}
+
+def limit_for(path):
+    rel = os.path.relpath(path, BASE)
+    parts = rel.split(os.sep)
+    if parts[0] == 'models':
+        return 1024 if len(parts) > 1 and parts[1] in HERO_MODELS_1K else 512
+    if parts[0] == 'textures':
+        # flat layout: textures/{slug}_diff_2k.jpg — match by slug prefix
+        for h in HERO_2K:
+            if parts[1].startswith(h):
+                return 2048
+        return 1024
+    return None
+
 def downscale(path, max_px):
     im = Image.open(path)
     w, h = im.size
@@ -41,6 +61,7 @@ for root, _, files in os.walk(BASE):
         if not f.lower().endswith(('.jpg', '.jpeg')):
             continue
         p = os.path.join(root, f)
+        limit = limit_for(p) or limit
         before = os.path.getsize(p)
         r = downscale(p, limit)
         if r:

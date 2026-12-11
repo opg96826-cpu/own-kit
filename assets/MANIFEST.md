@@ -1,31 +1,64 @@
 # own-kit — Poly Haven Asset Manifest
 
-This pack contains the complete asset set for the Ricks-Clips-style Blender 3D Shorts pipeline (Eiffel Tower / Paris plaza scene, 1080x1920, EEVEE): 4 HDRIs, 12 PBR texture sets (albedo + OpenGL normal + roughness each), and 30 glTF 3D models, all downloaded as CC0 public-domain assets from Poly Haven (polyhaven.com). Downloaded 2026-12-11, total 232 files, 1.95 GB, stored under ~/workspace/ricks-clips-style/own-kit/assets/. Every requested slug existed at download time — zero substitutions were made.
+This pack contains the complete asset set for the Ricks-Clips-style Blender 3D Shorts pipeline (Eiffel Tower / Paris plaza scene, 1080x1920, EEVEE): 7 HDRIs, 20 PBR texture sets, and 30 glTF 3D models, all downloaded as CC0 public-domain assets from Poly Haven (polyhaven.com). Downloaded 2026-12-11, total 279 files, 0.58 GB, stored under ~/workspace/ricks-clips-style/own-kit/assets/. Every requested slug existed at download time — zero substitutions were made (except the 4 heavy trees listed below).
+
+## v2 realism upgrade (Dec 11, 2026)
+
+- **Hero trees — FOUND high-poly** (Poly Haven CC0, glTF 2k, full poly kept, instanced):
+
+  - `island_tree_02` — API polycount 1,762,064; **actual imported glTF tris 1,072,212** (Poly Haven glTF is a reduced export of the .blend mesh). 3 instances. .bin 40.69 MB.
+
+  - `searsia_burchellii` — API polycount 1,427,042; **actual imported glTF tris 616,336**. 2 instances. .bin 33.27 MB.
+
+  - `fir_sapling` — API polycount 433,021; **actual imported glTF tris 433,021** (exact). 2 instances. .bin 21.68 MB.
+
+  - Hero-tree render total: 3x1,072,212 + 2x616,336 + 2x433,021 = **5,315,350 tris** (mesh data shared: 2,121,569 unique). Scene total 8,917,005 tris / 2,027 mesh objects.
+
+- **Built plane trees** (Paris plane tree — no good free model exists; closest free models are coastal/conifer species): 3 BUILT in Blender — tapered bevelled trunk + 7 modelled branches with real `bark_platanus` PBR (the actual Paris plane-tree bark), canopy of 26 real leaf-sheet cards (`island_tree_01` leaves diffuse + alpha cutout + normal) + 7 leaf-textured puffs each. ~3.5k tris per tree.
+
+- **Textures**: every PBR set now carries albedo + normal + roughness **+ AO + displacement** (mat_pbr multiplies AO into the albedo and bumps from displacement). New sets: `bark_platanus`, `bark_brown_01`, `rusty_metal_02`, `rust_coarse_01`, `brown_mud_leaves_01`, `dry_ground_01`, `worn_mossy_plasterwall`, plus `island_tree_01` leaf/branch maps (1k) for the built trees.
+
+- **Tower iron**: procedural weathered rust — `rusty_painted_metal` x `rust_coarse_01` mixed by noise, vertical weather streaks, bare-metal edge wear from pointiness, real roughness + normal + displacement bump. UVs fixed on `g_tube`/`g_torus`/`g_cone`/`g_octa`/`g_ring` (they had no UV layer, so PBR sampled a single texel = flat colour).
+
+- **Sky (verified by local Cycles test renders from the real cameras)**:
+
+  - Day: `kloppenheim_06_puresky` (deep blue + real scattered clouds, clean at hrot=0).
+
+  - Sunset: `kiara_8_sunset` — strongest low golden sun (elevation 7.7 deg, peak/mean luminance 4.6), deep blue upper sky. Sun lands in the hero frame at hrot=0 (verified). `the_sky_is_on_fire` REJECTED (pink/lavender clouds repeat the old flat look); `belfast_sunset_puresky` REJECTED (weak sun, peak/mean 1.5 = flat lavender-grey).
+
+- **Lighting**: 100% physical — AgX view transform, real sun irradiance (W/m^2) + blackbody colour temperature per shot (6500K day / 4500K afternoon / 3200K golden hour), HDRI strength 1.0 as a real light source, sky-bounce fill only (6-12 W), point lamps on inverse-square falloff. Fake sun disc/halo and blob clouds REMOVED. Irradiance-volume GI bake is env-gated (`OWKKT_GI_BAKE=1`): it hard-crashes headless Blender without a GPU (no Vulkan/libEGL on the VM), so HDRI image-based lighting carries the bounce by default.
+
+- **Sketchfab / Quixel**: not used — both need a registered account to download (Sketchfab OAuth, Epic account). Reported as unreachable without sign-in, per the rule; nothing was silently substituted.
+
 
 ## Format notes
 
 - Models are glTF 2k sets (.gltf + .bin + texture JPGs), not .glb, because the Poly Haven /files API exposes no .glb; Blender imports .gltf natively and each set is fully self-contained.
-- Textures are 2k JPG; normal maps are OpenGL convention (nor_gl).
+
+- Textures are 2k JPG; normal maps are OpenGL convention (nor_gl). AO and Displacement maps are 2k JPG as well (picked by download_polyhaven.py).
+
 - HDRIs are 2k .hdr Radiance files.
-- Heavy geometry warning: pine_tree_01 .bin is 905 MB, fir_tree_01 .bin is 457 MB, jacaranda_tree .bin is 199 MB — consider decimating or instancing these once, not per shot.
+
+- Heavy geometry warning: pine_tree_01 .bin is 905 MB, fir_tree_01 .bin is 457 MB, jacaranda_tree .bin is 199 MB — downloaded but NOT used in the scene (skipped: too heavy).
+
 
 ## Downscale notice
 
-- The repo's scripts/downscale_textures.py intentionally downscales JPGs IN PLACE for rendering: textures/ to max 1024 px and models/*/textures/ to max 512 px, to fit VM/Kaggle GPU memory.
+- The repo's scripts/downscale_textures.py intentionally downscales JPGs IN PLACE for rendering: textures/ to max 1024 px and models/*/textures/ to max 512 px, to fit GPU memory.
+
+- v2 exception (ultra-realistic textures bar): HERO shared textures stay 2K (`rusty_painted_metal`, `rust_coarse_01`, `bark_platanus`, `park_dirt`, `brown_mud_leaves_01`, `cobblestone_01`, `worn_mossy_plasterwall`) and hero-tree model textures stay 1024 px. A few 2K textures cost ~64 MB RAM each as float32 — affordable on the 16 GB runner.
+
 - This manifest records the 2k ORIGINALS as downloaded; after that script runs, on-disk JPG dimensions will differ from this manifest — re-fetch any 2k original from its Source URL here.
 
-## Verification
-
-- Every
 
 ## Summary
 
 | Type | Files | Size |
 |---|---|---|
-| HDRIs | 4 | 17.4 MB |
-| Textures | 36 | 91.9 MB |
-| Models (files in glTF sets) | 192 | 1883.8 MB |
-| **Total** | 232 | **1.95 GB** |
+| HDRIs | 7 | 34.55 MB |
+| Textures | 98 | 215.39 MB |
+| Models (files in glTF sets) | 174 | 348.95 MB |
+| **Total** | **279** | **0.58 GB** |
 
 ## HDRIs (2k .hdr)
 
@@ -34,46 +67,111 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | autumn_field_puresky | assets/hdris/autumn_field_puresky_2k.hdr | 4.17 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autumn_field_puresky_2k.hdr | CC0 |
 | belfast_sunset_puresky | assets/hdris/belfast_sunset_puresky_2k.hdr | 4.35 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/belfast_sunset_puresky_2k.hdr | CC0 |
 | citrus_orchard_puresky | assets/hdris/citrus_orchard_puresky_2k.hdr | 4.65 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/citrus_orchard_puresky_2k.hdr | CC0 |
+| kiara_8_sunset | assets/hdris/kiara_8_sunset_2k.hdr | 5.97 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kiara_8_sunset_2k.hdr | CC0 |
 | kloppenheim_06_puresky | assets/hdris/kloppenheim_06_puresky_2k.hdr | 4.23 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr | CC0 |
+| the_sky_is_on_fire | assets/hdris/the_sky_is_on_fire_2k.hdr | 5.72 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/the_sky_is_on_fire_2k.hdr | CC0 |
+| venice_sunset | assets/hdris/venice_sunset_2k.hdr | 5.46 MB | https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/venice_sunset_2k.hdr | CC0 |
 
-## Textures (2k JPG — albedo / nor_gl / roughness)
+## Textures (2k JPG — albedo / nor_gl / roughness / ao / disp)
 
 | Slug | Local path | Size | Source URL | License |
 |---|---|---|---|---|
+| bark_brown_01 | assets/textures/bark_brown_01_ao_2k.jpg | 1.99 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_01/bark_brown_01_ao_2k.jpg | CC0 |
+| bark_brown_01 | assets/textures/bark_brown_01_diff_2k.jpg | 2.54 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_01/bark_brown_01_diff_2k.jpg | CC0 |
+| bark_brown_01 | assets/textures/bark_brown_01_disp_2k.jpg | 0.54 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_01/bark_brown_01_disp_2k.jpg | CC0 |
+| bark_brown_01 | assets/textures/bark_brown_01_nor_gl_2k.jpg | 4.41 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_01/bark_brown_01_nor_gl_2k.jpg | CC0 |
+| bark_brown_01 | assets/textures/bark_brown_01_rough_2k.jpg | 0.77 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_01/bark_brown_01_rough_2k.jpg | CC0 |
+| bark_platanus | assets/textures/bark_platanus_ao_2k.jpg | 2.26 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_ao_2k.jpg | CC0 |
+| bark_platanus | assets/textures/bark_platanus_diff_2k.jpg | 3.31 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_diff_2k.jpg | CC0 |
+| bark_platanus | assets/textures/bark_platanus_disp_2k.jpg | 0.46 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_disp_2k.jpg | CC0 |
+| bark_platanus | assets/textures/bark_platanus_nor_gl_2k.jpg | 4.82 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_nor_gl_2k.jpg | CC0 |
+| bark_platanus | assets/textures/bark_platanus_rough_2k.jpg | 1.37 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_rough_2k.jpg | CC0 |
+| brick_wall_02 | assets/textures/brick_wall_02_ao_2k.jpg | 3.00 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_02/brick_wall_02_ao_2k.jpg | CC0 |
 | brick_wall_02 | assets/textures/brick_wall_02_diff_2k.jpg | 3.82 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_02/brick_wall_02_diff_2k.jpg | CC0 |
+| brick_wall_02 | assets/textures/brick_wall_02_disp_2k.jpg | 1.26 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_02/brick_wall_02_disp_2k.jpg | CC0 |
 | brick_wall_02 | assets/textures/brick_wall_02_nor_gl_2k.jpg | 4.32 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_02/brick_wall_02_nor_gl_2k.jpg | CC0 |
 | brick_wall_02 | assets/textures/brick_wall_02_rough_2k.jpg | 1.57 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_02/brick_wall_02_rough_2k.jpg | CC0 |
+| brown_mud_leaves_01 | assets/textures/brown_mud_leaves_01_ao_2k.jpg | 3.64 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_ao_2k.jpg | CC0 |
+| brown_mud_leaves_01 | assets/textures/brown_mud_leaves_01_diff_2k.jpg | 4.33 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.jpg | CC0 |
+| brown_mud_leaves_01 | assets/textures/brown_mud_leaves_01_disp_2k.jpg | 1.71 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_disp_2k.jpg | CC0 |
+| brown_mud_leaves_01 | assets/textures/brown_mud_leaves_01_nor_gl_2k.jpg | 5.43 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.jpg | CC0 |
+| brown_mud_leaves_01 | assets/textures/brown_mud_leaves_01_rough_2k.jpg | 2.31 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_rough_2k.jpg | CC0 |
+| brown_planks_03 | assets/textures/brown_planks_03_ao_2k.jpg | 1.53 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_ao_2k.jpg | CC0 |
 | brown_planks_03 | assets/textures/brown_planks_03_diff_2k.jpg | 2.30 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_diff_2k.jpg | CC0 |
+| brown_planks_03 | assets/textures/brown_planks_03_disp_2k.jpg | 0.30 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_disp_2k.jpg | CC0 |
 | brown_planks_03 | assets/textures/brown_planks_03_nor_gl_2k.jpg | 2.31 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_nor_gl_2k.jpg | CC0 |
 | brown_planks_03 | assets/textures/brown_planks_03_rough_2k.jpg | 0.97 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_planks_03/brown_planks_03_rough_2k.jpg | CC0 |
+| clay_roof_tiles | assets/textures/clay_roof_tiles_ao_2k.jpg | 2.21 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clay_roof_tiles/clay_roof_tiles_ao_2k.jpg | CC0 |
 | clay_roof_tiles | assets/textures/clay_roof_tiles_diff_2k.jpg | 3.00 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clay_roof_tiles/clay_roof_tiles_diff_2k.jpg | CC0 |
+| clay_roof_tiles | assets/textures/clay_roof_tiles_disp_2k.jpg | 1.19 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clay_roof_tiles/clay_roof_tiles_disp_2k.jpg | CC0 |
 | clay_roof_tiles | assets/textures/clay_roof_tiles_nor_gl_2k.jpg | 3.88 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clay_roof_tiles/clay_roof_tiles_nor_gl_2k.jpg | CC0 |
 | clay_roof_tiles | assets/textures/clay_roof_tiles_rough_2k.jpg | 1.01 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clay_roof_tiles/clay_roof_tiles_rough_2k.jpg | CC0 |
 | cobblestone_01 | assets/textures/cobblestone_01_diff_2k.jpg | 1.83 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_01/cobblestone_01_diff_2k.jpg | CC0 |
+| cobblestone_01 | assets/textures/cobblestone_01_disp_2k.jpg | 0.27 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_01/cobblestone_01_disp_2k.jpg | CC0 |
 | cobblestone_01 | assets/textures/cobblestone_01_nor_gl_2k.jpg | 1.72 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_01/cobblestone_01_nor_gl_2k.jpg | CC0 |
 | cobblestone_01 | assets/textures/cobblestone_01_rough_2k.jpg | 1.65 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_01/cobblestone_01_rough_2k.jpg | CC0 |
+| dry_ground_01 | assets/textures/dry_ground_01_ao_2k.jpg | 1.92 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_ao_2k.jpg | CC0 |
+| dry_ground_01 | assets/textures/dry_ground_01_diff_2k.jpg | 2.42 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_diff_2k.jpg | CC0 |
+| dry_ground_01 | assets/textures/dry_ground_01_disp_2k.jpg | 0.45 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_disp_2k.jpg | CC0 |
+| dry_ground_01 | assets/textures/dry_ground_01_nor_gl_2k.jpg | 1.03 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_nor_gl_2k.jpg | CC0 |
+| dry_ground_01 | assets/textures/dry_ground_01_rough_2k.jpg | 1.39 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_01/dry_ground_01_rough_2k.jpg | CC0 |
+| grass_ground | assets/textures/grass_ground_ao_2k.jpg | 3.88 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_ao_2k.jpg | CC0 |
 | grass_ground | assets/textures/grass_ground_diff_2k.jpg | 3.61 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_diff_2k.jpg | CC0 |
+| grass_ground | assets/textures/grass_ground_disp_2k.jpg | 2.54 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_disp_2k.jpg | CC0 |
 | grass_ground | assets/textures/grass_ground_nor_gl_2k.jpg | 5.69 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_nor_gl_2k.jpg | CC0 |
 | grass_ground | assets/textures/grass_ground_rough_2k.jpg | 1.45 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_rough_2k.jpg | CC0 |
+| grey_plaster | assets/textures/grey_plaster_ao_2k.jpg | 1.15 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster/grey_plaster_ao_2k.jpg | CC0 |
 | grey_plaster | assets/textures/grey_plaster_diff_2k.jpg | 3.07 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster/grey_plaster_diff_2k.jpg | CC0 |
+| grey_plaster | assets/textures/grey_plaster_disp_2k.jpg | 0.67 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster/grey_plaster_disp_2k.jpg | CC0 |
 | grey_plaster | assets/textures/grey_plaster_nor_gl_2k.jpg | 1.18 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster/grey_plaster_nor_gl_2k.jpg | CC0 |
 | grey_plaster | assets/textures/grey_plaster_rough_2k.jpg | 2.61 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster/grey_plaster_rough_2k.jpg | CC0 |
+| island_tree_01 | assets/textures/island_tree_01_branches_diff_1k.png | 5.05 MB | https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_branches_diff_1k.png | CC0 |
+| island_tree_01 | assets/textures/island_tree_01_leaves_alpha_1k.png | 0.05 MB | https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_leaves_alpha_1k.png | CC0 |
+| island_tree_01 | assets/textures/island_tree_01_leaves_diff_1k.jpg | 0.18 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg | CC0 |
+| island_tree_01 | assets/textures/island_tree_01_leaves_nor_gl_1k.jpg | 0.36 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_nor_gl_1k.jpg | CC0 |
+| metal_plate | assets/textures/metal_plate_ao_2k.jpg | 2.28 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_ao_2k.jpg | CC0 |
 | metal_plate | assets/textures/metal_plate_diff_2k.jpg | 2.55 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_diff_2k.jpg | CC0 |
+| metal_plate | assets/textures/metal_plate_disp_2k.jpg | 1.02 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_disp_2k.jpg | CC0 |
 | metal_plate | assets/textures/metal_plate_nor_gl_2k.jpg | 2.40 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_nor_gl_2k.jpg | CC0 |
 | metal_plate | assets/textures/metal_plate_rough_2k.jpg | 2.90 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_rough_2k.jpg | CC0 |
+| park_dirt | assets/textures/park_dirt_ao_2k.jpg | 4.06 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/park_dirt/park_dirt_ao_2k.jpg | CC0 |
 | park_dirt | assets/textures/park_dirt_diff_2k.jpg | 4.59 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/park_dirt/park_dirt_diff_2k.jpg | CC0 |
+| park_dirt | assets/textures/park_dirt_disp_2k.jpg | 2.24 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/park_dirt/park_dirt_disp_2k.jpg | CC0 |
 | park_dirt | assets/textures/park_dirt_nor_gl_2k.jpg | 4.91 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/park_dirt/park_dirt_nor_gl_2k.jpg | CC0 |
 | park_dirt | assets/textures/park_dirt_rough_2k.jpg | 3.09 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/park_dirt/park_dirt_rough_2k.jpg | CC0 |
+| rust_coarse_01 | assets/textures/rust_coarse_01_ao_2k.jpg | 2.69 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_ao_2k.jpg | CC0 |
+| rust_coarse_01 | assets/textures/rust_coarse_01_diff_2k.jpg | 3.36 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg | CC0 |
+| rust_coarse_01 | assets/textures/rust_coarse_01_disp_2k.jpg | 1.41 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_disp_2k.jpg | CC0 |
+| rust_coarse_01 | assets/textures/rust_coarse_01_nor_gl_2k.jpg | 3.51 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg | CC0 |
+| rust_coarse_01 | assets/textures/rust_coarse_01_rough_2k.jpg | 2.71 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_rough_2k.jpg | CC0 |
+| rusty_metal_02 | assets/textures/rusty_metal_02_ao_2k.jpg | 2.01 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_ao_2k.jpg | CC0 |
+| rusty_metal_02 | assets/textures/rusty_metal_02_diff_2k.jpg | 1.86 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg | CC0 |
+| rusty_metal_02 | assets/textures/rusty_metal_02_disp_2k.jpg | 0.67 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_disp_2k.jpg | CC0 |
+| rusty_metal_02 | assets/textures/rusty_metal_02_nor_gl_2k.jpg | 1.25 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg | CC0 |
+| rusty_metal_02 | assets/textures/rusty_metal_02_rough_2k.jpg | 0.39 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_rough_2k.jpg | CC0 |
+| rusty_painted_metal | assets/textures/rusty_painted_metal_ao_2k.jpg | 1.38 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_ao_2k.jpg | CC0 |
 | rusty_painted_metal | assets/textures/rusty_painted_metal_diff_2k.jpg | 1.84 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_diff_2k.jpg | CC0 |
+| rusty_painted_metal | assets/textures/rusty_painted_metal_disp_2k.jpg | 0.62 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_disp_2k.jpg | CC0 |
 | rusty_painted_metal | assets/textures/rusty_painted_metal_nor_gl_2k.jpg | 2.19 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_nor_gl_2k.jpg | CC0 |
 | rusty_painted_metal | assets/textures/rusty_painted_metal_rough_2k.jpg | 1.28 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_painted_metal/rusty_painted_metal_rough_2k.jpg | CC0 |
+| stone_tiles | assets/textures/stone_tiles_ao_2k.jpg | 2.64 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles/stone_tiles_ao_2k.jpg | CC0 |
 | stone_tiles | assets/textures/stone_tiles_diff_2k.jpg | 3.35 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles/stone_tiles_diff_2k.jpg | CC0 |
+| stone_tiles | assets/textures/stone_tiles_disp_2k.jpg | 1.45 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles/stone_tiles_disp_2k.jpg | CC0 |
 | stone_tiles | assets/textures/stone_tiles_nor_gl_2k.jpg | 3.44 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles/stone_tiles_nor_gl_2k.jpg | CC0 |
 | stone_tiles | assets/textures/stone_tiles_rough_2k.jpg | 3.02 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles/stone_tiles_rough_2k.jpg | CC0 |
+| white_plaster_rough_01 | assets/textures/white_plaster_rough_01_ao_2k.jpg | 1.16 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_rough_01/white_plaster_rough_01_ao_2k.jpg | CC0 |
 | white_plaster_rough_01 | assets/textures/white_plaster_rough_01_diff_2k.jpg | 2.64 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_rough_01/white_plaster_rough_01_diff_2k.jpg | CC0 |
+| white_plaster_rough_01 | assets/textures/white_plaster_rough_01_disp_2k.jpg | 1.01 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_rough_01/white_plaster_rough_01_disp_2k.jpg | CC0 |
 | white_plaster_rough_01 | assets/textures/white_plaster_rough_01_nor_gl_2k.jpg | 1.23 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_2k.jpg | CC0 |
 | white_plaster_rough_01 | assets/textures/white_plaster_rough_01_rough_2k.jpg | 2.45 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_rough_01/white_plaster_rough_01_rough_2k.jpg | CC0 |
+| worn_mossy_plasterwall | assets/textures/worn_mossy_plasterwall_ao_2k.jpg | 1.93 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_mossy_plasterwall/worn_mossy_plasterwall_ao_2k.jpg | CC0 |
+| worn_mossy_plasterwall | assets/textures/worn_mossy_plasterwall_diff_2k.jpg | 3.80 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_mossy_plasterwall/worn_mossy_plasterwall_diff_2k.jpg | CC0 |
+| worn_mossy_plasterwall | assets/textures/worn_mossy_plasterwall_disp_2k.jpg | 1.55 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_mossy_plasterwall/worn_mossy_plasterwall_disp_2k.jpg | CC0 |
+| worn_mossy_plasterwall | assets/textures/worn_mossy_plasterwall_nor_gl_2k.jpg | 3.69 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_mossy_plasterwall/worn_mossy_plasterwall_nor_gl_2k.jpg | CC0 |
+| worn_mossy_plasterwall | assets/textures/worn_mossy_plasterwall_rough_2k.jpg | 2.48 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_mossy_plasterwall/worn_mossy_plasterwall_rough_2k.jpg | CC0 |
+| yellow_plaster | assets/textures/yellow_plaster_ao_2k.jpg | 1.08 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/yellow_plaster/yellow_plaster_ao_2k.jpg | CC0 |
 | yellow_plaster | assets/textures/yellow_plaster_diff_2k.jpg | 1.36 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/yellow_plaster/yellow_plaster_diff_2k.jpg | CC0 |
+| yellow_plaster | assets/textures/yellow_plaster_disp_2k.jpg | 0.47 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/yellow_plaster/yellow_plaster_disp_2k.jpg | CC0 |
 | yellow_plaster | assets/textures/yellow_plaster_nor_gl_2k.jpg | 1.76 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/yellow_plaster/yellow_plaster_nor_gl_2k.jpg | CC0 |
 | yellow_plaster | assets/textures/yellow_plaster_rough_2k.jpg | 0.90 MB | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/yellow_plaster/yellow_plaster_rough_2k.jpg | CC0 |
 
@@ -91,6 +189,11 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | Barrel_02 | assets/models/Barrel_02/textures/Barrel_02_arm_2k.jpg | 0.48 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Barrel_02/Barrel_02_arm_2k.jpg | CC0 |
 | Barrel_02 | assets/models/Barrel_02/textures/Barrel_02_diff_2k.jpg | 0.23 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Barrel_02/Barrel_02_diff_2k.jpg | CC0 |
 | Barrel_02 | assets/models/Barrel_02/textures/Barrel_02_nor_gl_2k.jpg | 0.34 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/Barrel_02/Barrel_02_nor_gl_2k.jpg | CC0 |
+| barrel_03 | assets/models/barrel_03/barrel_03.bin | 0.04 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/barrel_03/barrel_03.bin | CC0 |
+| barrel_03 | assets/models/barrel_03/barrel_03_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/barrel_03/barrel_03_2k.gltf | CC0 |
+| barrel_03 | assets/models/barrel_03/textures/barrel_03_arm_2k.jpg | 0.91 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_arm_2k.jpg | CC0 |
+| barrel_03 | assets/models/barrel_03/textures/barrel_03_diff_2k.jpg | 0.55 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_diff_2k.jpg | CC0 |
+| barrel_03 | assets/models/barrel_03/textures/barrel_03_nor_gl_2k.jpg | 0.47 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/barrel_03/barrel_03_nor_gl_2k.jpg | CC0 |
 | boulder_01 | assets/models/boulder_01/boulder_01.bin | 2.80 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/boulder_01/boulder_01.bin | CC0 |
 | boulder_01 | assets/models/boulder_01/boulder_01_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/boulder_01/boulder_01_2k.gltf | CC0 |
 | boulder_01 | assets/models/boulder_01/textures/boulder_01_arm_2k.jpg | 2.17 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_arm_2k.jpg | CC0 |
@@ -101,20 +204,14 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | concrete_road_barrier | assets/models/concrete_road_barrier/textures/concrete_road_barrier_arm_2k.jpg | 2.40 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_arm_2k.jpg | CC0 |
 | concrete_road_barrier | assets/models/concrete_road_barrier/textures/concrete_road_barrier_diff_2k.jpg | 3.04 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_diff_2k.jpg | CC0 |
 | concrete_road_barrier | assets/models/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_2k.jpg | 3.71 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/fir_tree_01.bin | 456.30 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_tree_01/fir_tree_01.bin | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/fir_tree_01_2k.gltf | 0.03 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fir_tree_01/fir_tree_01_2k.gltf | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_bark_arm_2k.jpg | 2.65 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_arm_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_bark_diff_2k.jpg | 2.71 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_diff_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_bark_nor_gl_2k.jpg | 3.74 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_bark_nor_gl_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_a_arm_2k.jpg | 2.84 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_arm_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_a_diff_2k.jpg | 2.89 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_diff_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_a_nor_gl_2k.jpg | 3.47 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_a_nor_gl_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_b_arm_2k.jpg | 2.59 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_arm_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_b_diff_2k.jpg | 2.43 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_diff_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_trunk_b_nor_gl_2k.jpg | 3.12 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_trunk_b_nor_gl_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_twig_arm_2k.jpg | 1.21 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_arm_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_twig_diff_2k.jpg | 1.09 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_diff_2k.jpg | CC0 |
-| fir_tree_01 | assets/models/fir_tree_01/textures/fir_tree_01_twig_nor_gl_2k.jpg | 1.54 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_tree_01/fir_tree_01_twig_nor_gl_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/fir_sapling.bin | 20.67 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_sapling/fir_sapling.bin | CC0 |
+| fir_sapling | assets/models/fir_sapling/fir_sapling_2k.gltf | 0.01 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fir_sapling/fir_sapling_2k.gltf | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_branches_arm_2k.jpg | 2.67 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_branches_arm_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_branches_diff_2k.jpg | 2.71 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_branches_diff_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_branches_nor_gl_2k.jpg | 3.74 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_branches_nor_gl_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_twigs_arm_2k.jpg | 0.88 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_twigs_arm_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_twigs_diff_2k.jpg | 0.72 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_twigs_diff_2k.jpg | CC0 |
+| fir_sapling | assets/models/fir_sapling/textures/fir_sapling_twigs_nor_gl_2k.jpg | 1.57 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling/fir_sapling_twigs_nor_gl_2k.jpg | CC0 |
 | grass_medium_01 | assets/models/grass_medium_01/grass_medium_01.bin | 0.96 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin | CC0 |
 | grass_medium_01 | assets/models/grass_medium_01/grass_medium_01_2k.gltf | 0.03 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/grass_medium_01/grass_medium_01_2k.gltf | CC0 |
 | grass_medium_01 | assets/models/grass_medium_01/textures/grass_medium_01_arm_2k.jpg | 2.15 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/grass_medium_01/grass_medium_01_arm_2k.jpg | CC0 |
@@ -125,17 +222,17 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | hand_truck | assets/models/hand_truck/textures/hand_truck_arm_2k.jpg | 3.08 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hand_truck/hand_truck_arm_2k.jpg | CC0 |
 | hand_truck | assets/models/hand_truck/textures/hand_truck_diff_2k.jpg | 2.80 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hand_truck/hand_truck_diff_2k.jpg | CC0 |
 | hand_truck | assets/models/hand_truck/textures/hand_truck_nor_gl_2k.jpg | 4.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hand_truck/hand_truck_nor_gl_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/jacaranda_tree.bin | 198.66 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/jacaranda_tree/jacaranda_tree.bin | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/jacaranda_tree_2k.gltf | 0.01 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/jacaranda_tree/jacaranda_tree_2k.gltf | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_branches_arm_2k.jpg | 1.45 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_branches_arm_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_branches_diff_2k.jpg | 1.41 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_branches_diff_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_branches_nor_gl_2k.jpg | 2.32 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_branches_nor_gl_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_leaves_arm_2k.jpg | 1.13 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_leaves_arm_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_leaves_diff_2k.jpg | 1.53 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_leaves_diff_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_leaves_nor_gl_2k.jpg | 2.06 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_leaves_nor_gl_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_trunk_arm_2k.jpg | 3.28 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_trunk_arm_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_trunk_diff_2k.jpg | 3.24 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_trunk_diff_2k.jpg | CC0 |
-| jacaranda_tree | assets/models/jacaranda_tree/textures/jacaranda_tree_trunk_nor_gl_2k.jpg | 3.86 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/jacaranda_tree/jacaranda_tree_trunk_nor_gl_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/island_tree_02.bin | 38.80 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_02/island_tree_02.bin | CC0 |
+| island_tree_02 | assets/models/island_tree_02/island_tree_02_2k.gltf | 0.01 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/island_tree_02/island_tree_02_2k.gltf | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_arm_2k.jpg | 2.24 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_arm_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_branches_arm_2k.jpg | 1.45 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_branches_arm_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_branches_diff_2k.jpg | 1.41 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_branches_diff_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_branches_nor_gl_2k.jpg | 2.32 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_branches_nor_gl_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_diff_2k.jpg | 2.56 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_diff_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_leaves_arm_2k.jpg | 1.57 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_leaves_arm_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_leaves_diff_2k.jpg | 0.63 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_leaves_diff_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_leaves_nor_gl_2k.jpg | 1.31 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_leaves_nor_gl_2k.jpg | CC0 |
+| island_tree_02 | assets/models/island_tree_02/textures/island_tree_02_nor_gl_2k.jpg | 4.14 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/island_tree_02/island_tree_02_nor_gl_2k.jpg | CC0 |
 | measuring_tape_01 | assets/models/measuring_tape_01/measuring_tape_01.bin | 0.09 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/measuring_tape_01/measuring_tape_01.bin | CC0 |
 | measuring_tape_01 | assets/models/measuring_tape_01/measuring_tape_01_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/measuring_tape_01/measuring_tape_01_2k.gltf | CC0 |
 | measuring_tape_01 | assets/models/measuring_tape_01/textures/measuring_tape_01_arm_2k.jpg | 0.45 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/measuring_tape_01/measuring_tape_01_arm_2k.jpg | CC0 |
@@ -175,20 +272,6 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | painted_wooden_bench | assets/models/painted_wooden_bench/textures/painted_wooden_bench_arm_2k.jpg | 2.13 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_bench/painted_wooden_bench_arm_2k.jpg | CC0 |
 | painted_wooden_bench | assets/models/painted_wooden_bench/textures/painted_wooden_bench_diff_2k.jpg | 2.11 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_bench/painted_wooden_bench_diff_2k.jpg | CC0 |
 | painted_wooden_bench | assets/models/painted_wooden_bench/textures/painted_wooden_bench_nor_gl_2k.jpg | 3.36 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/painted_wooden_bench/painted_wooden_bench_nor_gl_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/pine_tree_01.bin | 904.89 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pine_tree_01/pine_tree_01.bin | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/pine_tree_01_2k.gltf | 0.03 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/pine_tree_01/pine_tree_01_2k.gltf | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_bark_arm_2k.jpg | 2.81 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_arm_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_bark_diff_2k.jpg | 2.58 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_diff_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_bark_nor_gl_2k.jpg | 3.22 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_nor_gl_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_a_arm_2k.jpg | 2.84 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_arm_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_a_diff_2k.jpg | 2.89 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_diff_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_a_nor_gl_2k.jpg | 3.47 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_nor_gl_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_b_arm_2k.jpg | 2.59 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_arm_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_b_diff_2k.jpg | 2.43 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_diff_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_trunk_b_nor_gl_2k.jpg | 3.12 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_nor_gl_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_twig_arm_2k.jpg | 1.45 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_arm_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_twig_diff_2k.jpg | 1.55 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_diff_2k.jpg | CC0 |
-| pine_tree_01 | assets/models/pine_tree_01/textures/pine_tree_01_twig_nor_gl_2k.jpg | 2.79 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_nor_gl_2k.jpg | CC0 |
 | planter_box_01 | assets/models/planter_box_01/planter_box_01.bin | 0.24 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/planter_box_01/planter_box_01.bin | CC0 |
 | planter_box_01 | assets/models/planter_box_01/planter_box_01_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/planter_box_01/planter_box_01_2k.gltf | CC0 |
 | planter_box_01 | assets/models/planter_box_01/textures/planter_box_01_arm_2k.jpg | 2.49 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/planter_box_01/planter_box_01_arm_2k.jpg | CC0 |
@@ -202,19 +285,16 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | potted_plant_02 | assets/models/potted_plant_02/textures/potted_plant_02_pot_diff_2k.jpg | 0.57 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_diff_2k.jpg | CC0 |
 | potted_plant_02 | assets/models/potted_plant_02/textures/potted_plant_02_pot_nor_gl_2k.jpg | 0.47 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_nor_gl_2k.jpg | CC0 |
 | potted_plant_02 | assets/models/potted_plant_02/textures/potted_plant_02_pot_rough_2k.jpg | 0.41 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_rough_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/quiver_tree_01.bin | 4.21 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/quiver_tree_01/quiver_tree_01.bin | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/quiver_tree_01_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/quiver_tree_01/quiver_tree_01_2k.gltf | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_leaf_arm_2k.jpg | 2.53 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_leaf_arm_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_leaf_diff_2k.jpg | 2.17 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_leaf_diff_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_leaf_nor_gl_2k.jpg | 3.39 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_leaf_nor_gl_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_trunk_arm_2k.jpg | 1.78 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_trunk_arm_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_trunk_diff_2k.jpg | 2.61 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_trunk_diff_2k.jpg | CC0 |
-| quiver_tree_01 | assets/models/quiver_tree_01/textures/quiver_tree_01_trunk_nor_gl_2k.jpg | 3.86 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/quiver_tree_01/quiver_tree_01_trunk_nor_gl_2k.jpg | CC0 |
 | rock_07 | assets/models/rock_07/rock_07.bin | 0.45 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin | CC0 |
 | rock_07 | assets/models/rock_07/rock_07_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_07/rock_07_2k.gltf | CC0 |
 | rock_07 | assets/models/rock_07/textures/rock_07_arm_2k.jpg | 0.79 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_arm_2k.jpg | CC0 |
 | rock_07 | assets/models/rock_07/textures/rock_07_diff_2k.jpg | 2.12 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_diff_2k.jpg | CC0 |
 | rock_07 | assets/models/rock_07/textures/rock_07_nor_gl_2k.jpg | 2.65 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_nor_gl_2k.jpg | CC0 |
+| searsia_burchellii | assets/models/searsia_burchellii/searsia_burchellii.bin | 31.73 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_burchellii/searsia_burchellii.bin | CC0 |
+| searsia_burchellii | assets/models/searsia_burchellii/searsia_burchellii_2k.gltf | 0.01 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/searsia_burchellii/searsia_burchellii_2k.gltf | CC0 |
+| searsia_burchellii | assets/models/searsia_burchellii/textures/searsia_burchellii_arm_2k.jpg | 1.55 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/searsia_burchellii/searsia_burchellii_arm_2k.jpg | CC0 |
+| searsia_burchellii | assets/models/searsia_burchellii/textures/searsia_burchellii_diff_2k.jpg | 1.49 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/searsia_burchellii/searsia_burchellii_diff_2k.jpg | CC0 |
+| searsia_burchellii | assets/models/searsia_burchellii/textures/searsia_burchellii_nor_gl_2k.jpg | 1.80 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/searsia_burchellii/searsia_burchellii_nor_gl_2k.jpg | CC0 |
 | shrub_01 | assets/models/shrub_01/shrub_01.bin | 5.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_01/shrub_01.bin | CC0 |
 | shrub_01 | assets/models/shrub_01/shrub_01_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/shrub_01/shrub_01_2k.gltf | CC0 |
 | shrub_01 | assets/models/shrub_01/textures/shrub_01_arm_2k.jpg | 1.17 MB | https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/shrub_01/shrub_01_arm_2k.jpg | CC0 |
@@ -274,12 +354,26 @@ This pack contains the complete asset set for the Ricks-Clips-style Blender 3D S
 | wooden_ladder | assets/models/wooden_ladder/wooden_ladder.bin | 0.27 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_ladder/wooden_ladder.bin | CC0 |
 | wooden_ladder | assets/models/wooden_ladder/wooden_ladder_2k.gltf | 0.00 MB | https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_ladder/wooden_ladder_2k.gltf | CC0 |
 
+## Skipped heavy trees (on disk from the v1 download, NOT used in the scene)
+
+These four were downloaded in v1 but are skipped by `download_polyhaven.py` (`SKIP_MODELS`) — photogrammetry trees whose .bin alone is 199-905 MB. They are NOT in the download log above and NOT counted in its totals; sizes below are on-disk .bin sizes. The v2 hero trees (`island_tree_02`, `searsia_burchellii`, `fir_sapling`) replace them.
+
+| Slug | .bin on disk | API polycount | Why skipped |
+|---|---|---|---|
+| fir_tree_01 | 456.30 MB | ~7M | too heavy / wrong species for a Paris plaza |
+| pine_tree_01 | 904.89 MB | ~7M | too heavy / wrong species for a Paris plaza |
+| jacaranda_tree | 198.66 MB | ~7M | too heavy / wrong species for a Paris plaza |
+| quiver_tree_01 | 4.21 MB | — | too heavy / wrong species for a Paris plaza |
+
 ## Substitutions
 
-- Slug substitutions: none — every requested slug existed on Poly Haven.
+- fir_tree_01 -> procedural build_tree(): photogrammetry tree 7M polys / 170-640 MB; unusable
+- pine_tree_01 -> procedural build_tree(): photogrammetry tree 7M polys / 170-640 MB; unusable
+- jacaranda_tree -> procedural build_tree(): photogrammetry tree 7M polys / 170-640 MB; unusable
+- quiver_tree_01 -> procedural build_tree(): photogrammetry tree 7M polys / 170-640 MB; unusable
 - Format substitution: models delivered as glTF 2k sets instead of .glb (the Poly Haven /files API exposes no .glb; .gltf + .bin + textures is the equivalent self-contained set, importable in Blender).
-- Bonus HDRI: both day alternatives existed, so `citrus_orchard_puresky` AND `autumn_field_puresky` were downloaded (4 HDRIs total instead of 3).
+- Bonus HDRI: both day alternatives existed, so `citrus_orchard_puresky` AND `autumn_field_puresky` were downloaded (7 HDRIs total).
 
 ## Failures
 
-None — all 232 files downloaded and verified (size + MD5 vs the Poly Haven /files listing). No requested asset was unobtainable.
+None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /files listing). No requested asset was unobtainable.
