@@ -1,4 +1,7 @@
-assets/
+assets/*
+!assets/signs/
+assets/signs/*
+!assets/signs/*.png
 frames/
 node_modules
 __pycache__/
