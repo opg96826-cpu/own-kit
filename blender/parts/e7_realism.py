@@ -31,6 +31,9 @@
 #  centre bush behind actors still twiggy. HS -> 1.10/1.08, wall texture
 #  saturation down + bigger/stronger noise blotches, roofs lighter,
 #  centre hedge shells added behind the actors.
+#  v7.3 (proof3 run 48938047052 viewed): centre hedge = giant fake green
+#  wall behind the tower, REMOVED. Grade dialled a touch more (warmth
+#  +0.140 vs REF +0.094, sat 0.463 vs 0.450).
 #  4. GRADE TOWARD REF: hero/cheer fill recolored warm sunset bounce
 #     (energy unchanged), facade slate recolored warm zinc, sky saturation
 #     up (day 1.6 / sunset 1.6), exposure up a touch per segment, world PBR
@@ -305,9 +308,6 @@ _gn7 += _green_shell7(7.5, 1.4, -8.5, 1.9, 1.1, 70)   # shrub_02
 _gn7 += _green_shell7(11, 2.6, 3, 2.1, 1.4, 70)       # island right-mid
 _gn7 += _green_shell7(-12, 3.2, -9, 2.3, 1.5, 70)     # island far left
 _gn7 += _green_shell7(-13.5, 2.6, 5.5, 2.1, 1.4, 50)  # searsia left
-_gn7 += _green_shell7(-4, 1.4, -8.5, 2.2, 1.2, 90)   # centre hedge behind actors
-_gn7 += _green_shell7(0, 1.4, -8.5, 2.2, 1.2, 90)
-_gn7 += _green_shell7(4, 1.4, -8.5, 2.2, 1.2, 90)
 print('e7: +', _gn7, 'dense green shell cards over grey canopies')
 _bump7('trees', _gn7)
 
@@ -336,8 +336,8 @@ try:
     _hs7.inputs['Saturation'].default_value = 1.14
     _hs7.inputs['Value'].default_value = 1.03
     _cb7 = _ng7.nodes.new('CompositorNodeColorBalance')
-    _cb7.inputs[4].default_value = (1.015, 1.0, 0.975, 1.0)    # Lift warm
-    _cb7.inputs[6].default_value = (1.02, 1.0, 0.97, 1.0)    # Gamma warm
+    _cb7.inputs[4].default_value = (1.008, 1.0, 0.99, 1.0)    # Lift warm
+    _cb7.inputs[6].default_value = (1.01, 1.0, 0.985, 1.0)    # Gamma warm
     _cb7.inputs[8].default_value = (1.02, 1.0, 0.97, 1.0)    # Gain warm
     _out7 = _ng7.nodes.new('NodeGroupOutput')
     _ng7.links.new(_rl7.outputs['Image'], _hs7.inputs['Image'])
@@ -366,7 +366,7 @@ def apply_shot_light(sid):
         sun.data.color = (1.0, 0.58, 0.28)
         S.view_settings.exposure = 0.12 if sid == 'hero' else 0.58
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.10
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.06
     else:
         fill.data.color = (1.0, 0.92, 0.80)   # warm daylight bounce, was blue
         S.view_settings.exposure = 0.05
