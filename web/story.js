@@ -35,8 +35,8 @@ export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // fov = vertical degrees. Focal equiv (24mm sensor height): fov38=34.9mm, 40=33.0, 46=28.3, 52=24.6 (wide spec 22-26).
 const CAMS = {
   hook: [
-    { f: 0, pos: [3.4, 1.9, 8.6], look: [0.7, 1.35, 2.6], fov: 40 },
-    { f: 29, pos: [2.6, 1.75, 7.6], look: [0.7, 1.4, 2.6], fov: 38 },
+    { f: 0, pos: [3.7, 1.95, 9.6], look: [0.5, 1.35, 2.6], fov: 40 },
+    { f: 29, pos: [3.0, 1.8, 8.6], look: [0.5, 1.4, 2.6], fov: 38 },
   ],
   aerial: [
     { f: 30, pos: [6.8, 3.8, 12.6], look: [0.4, 2.6, 0.5], fov: 52 },
@@ -44,30 +44,30 @@ const CAMS = {
     { f: 74, pos: [8.2, 5.4, 13.9], look: [0, 6.2, -5], fov: 52 },
   ],
   sign: [
-    { f: 75, pos: [2.0, 3.55, 4.6], look: [-0.2, 3.15, -4.35], fov: 40 },
-    { f: 104, pos: [1.5, 3.4, 3.6], look: [-0.2, 3.15, -4.35], fov: 40 },
+    { f: 75, pos: [1.8, 2.9, 4.8], look: [-0.2, 2.7, -4.35], fov: 40 },
+    { f: 104, pos: [1.4, 2.8, 3.9], look: [-0.2, 2.7, -4.35], fov: 40 },
   ],
   heat: [
-    { f: 105, pos: [-3.6, 1.9, 8.8], look: [0.5, 1.3, 2.7], fov: 38 },
-    { f: 149, pos: [-2.2, 1.8, 8.0], look: [0.5, 1.35, 2.7], fov: 38 },
+    { f: 105, pos: [-4.2, 2.0, 10.2], look: [0.3, 1.3, 2.7], fov: 38 },
+    { f: 149, pos: [-2.8, 1.9, 9.4], look: [0.3, 1.35, 2.7], fov: 38 },
   ],
   diagram: [
-    { f: 150, pos: [0.1, 1.8, 6.4], look: [-1.3, 1.25, 1.7], fov: 40 },
-    { f: 179, pos: [-0.3, 1.65, 5.7], look: [-1.4, 1.3, 1.7], fov: 40 },
+    { f: 150, pos: [0.6, 1.8, 6.6], look: [-0.7, 1.25, 1.8], fov: 40 },
+    { f: 179, pos: [0.2, 1.65, 5.9], look: [-0.8, 1.3, 1.8], fov: 40 },
   ],
   hero: [
-    { f: 180, pos: [5.0, 2.6, 18.5], look: [0.8, 4.5, -6], fov: 46 },
-    { f: 202, pos: [4.7, 2.75, 17.6], look: [0.7, 4.9, -6], fov: 46 },
-    { f: 224, pos: [4.4, 2.9, 16.8], look: [0.6, 5.2, -6], fov: 46 },
+    { f: 180, pos: [5.0, 2.6, 18.5], look: [0.3, 4.5, -6], fov: 46 },
+    { f: 202, pos: [4.7, 2.75, 17.6], look: [0.2, 4.9, -6], fov: 46 },
+    { f: 224, pos: [4.4, 2.9, 16.8], look: [0.1, 5.2, -6], fov: 46 },
   ],
   reaction: [
-    { f: 225, pos: [2.3, 1.85, 6.2], look: [0.75, 1.55, 2.6], fov: 38 },
-    { f: 254, pos: [2.0, 1.8, 5.5], look: [0.75, 1.55, 2.6], fov: 38 },
+    { f: 225, pos: [2.5, 1.6, 7.0], look: [0.75, 1.05, 2.6], fov: 38 },
+    { f: 254, pos: [2.2, 1.55, 6.3], look: [0.75, 1.05, 2.6], fov: 38 },
   ],
   cheer: [
-    { f: 255, pos: [3.8, 1.65, 8.8], look: [0.5, 1.35, 2.9], fov: 40 },
-    { f: 285, pos: [4.4, 1.8, 9.2], look: [0.5, 1.4, 2.9], fov: 40 },
-    { f: 314, pos: [4.8, 1.9, 9.4], look: [0.5, 1.45, 2.9], fov: 40 },
+    { f: 255, pos: [3.4, 1.5, 10.1], look: [0.4, 1.1, 2.9], fov: 40 },
+    { f: 285, pos: [4.0, 1.65, 10.5], look: [0.4, 1.15, 2.9], fov: 40 },
+    { f: 314, pos: [4.4, 1.75, 10.7], look: [0.4, 1.2, 2.9], fov: 40 },
   ],
 };
 export const camAt = (f, sid) => {
@@ -131,8 +131,8 @@ export const actorsAt = (f, T, sid) => {
       break;
     }
     case 'sign': {
-      eng({ expr: f < 90 ? 'smirk' : 'beam', R: 'up', L: 'hip', look: 0.5, squash: pop(f, 90, 0.1) }, [-1.7, GROUND, -0.6]);
-      kid({ expr: f < 92 ? 'shock' : 'grin', look: 0.5 }, [1.9, bobY(f, 2), -0.2]);
+      eng({ expr: f < 90 ? 'smirk' : 'beam', R: 'up', L: 'hip', look: 0.5, squash: pop(f, 90, 0.1) }, [-1.7, GROUND, 0.2]);
+      kid({ expr: f < 92 ? 'shock' : 'grin', look: 0.5 }, [1.9, bobY(f, 2), 0.6]);
       break;
     }
     case 'heat': {
@@ -143,8 +143,8 @@ export const actorsAt = (f, T, sid) => {
       break;
     }
     case 'diagram': {
-      eng({ expr: f < 165 ? 'strain' : 'panic', L: 'hold', R: 'holdUp', propR: 'thermo', look: -0.3, squash: pop(f, 165, 0.13) }, [0.9, GROUND, 2.2]);
-      kid({ expr: f < 167 ? 'nervous' : 'shock', look: -0.4 }, [-2.7, GROUND, 2.7]);
+      eng({ expr: f < 165 ? 'strain' : 'panic', L: 'hold', R: 'holdUp', propR: 'thermo', look: -0.3, squash: pop(f, 165, 0.13) }, [0.5, GROUND, 2.4]);
+      kid({ expr: f < 167 ? 'nervous' : 'shock', look: -0.4 }, [-0.9, GROUND, 3.6]);
       break;
     }
     case 'hero': {
