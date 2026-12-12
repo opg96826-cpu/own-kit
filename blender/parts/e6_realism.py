@@ -34,8 +34,8 @@ def _bump6(cat, n=1):
 
 STONE6 = mat_pbr('stone_tiles', uv_scale=1.0)
 DARK6 = mat_toon('#2c2620', 0.75)
-SLATE6 = mat_toon('#46525f', 0.85)
-SLATE6B = mat_toon('#525e6b', 0.85)
+SLATE6 = mat_toon('#5d6874', 0.85)
+SLATE6B = mat_toon('#68727e', 0.85)
 TERRA6 = mat_pbr('brick_wall_02', uv_scale=1.0)
 CREAM6 = mat_toon('#e8dcc4', 0.9)
 
@@ -48,10 +48,10 @@ def _haze_mat(col, emit_s=0.22):
 _SKY_NEAR = [_haze_mat(c) for c in ('#8d7c68', '#7e7264', '#96836c', '#776e66')]
 _SKY_MID = [_haze_mat(c, 0.26) for c in ('#7d7a72', '#6f7680', '#877a6c', '#757b84')]
 _SKY_FAR = [_haze_mat(c, 0.3) for c in ('#8b929c', '#7e8894', '#948d84')]
-_SKY_ROOF = _haze_mat('#3f4956', 0.18)
-_SKY_ROOF2 = _haze_mat('#4b5563', 0.18)
+_SKY_ROOF = _haze_mat('#55606c', 0.18)
+_SKY_ROOF2 = _haze_mat('#606a76', 0.18)
 _WIN_LIT = mat_emit('#ffca7a', 1.6)
-_WIN_DARK = mat_toon('#39424e', 0.6)
+_WIN_DARK = mat_toon('#4a5563', 0.6)
 
 def _skyline_block(x, z, w, h, mats, roof_mat, windows=False, seed=0):
     rnd = random.Random(9000 + seed)
@@ -72,6 +72,8 @@ def _skyline_block(x, z, w, h, mats, roof_mat, windows=False, seed=0):
         dx = -w / 2 + w * (i + 0.5) / nd
         obj('sky_dormer', g_box(0.55, 0.8, 0.5), body,
             (dx, h + mh * 0.38, 1.55), parent=g, ink=0)
+        obj('sky_dormer_win', g_plane(0.34, 0.5), _WIN_DARK,
+            (dx, h + mh * 0.38, 1.82), parent=g, ink=0, share='skydormwin')
         obj('sky_dormer_cap', g_box(0.7, 0.1, 0.65), roof_mat,
             (dx, h + mh * 0.38 + 0.45, 1.55), (0.35, 0, 0), parent=g, ink=0)
         _bump6('skyline_dormer', 2)
@@ -85,16 +87,16 @@ def _skyline_block(x, z, w, h, mats, roof_mat, windows=False, seed=0):
         _bump6('skyline_chimney', 2)
     # window grid on the front face (near row reads as a real city at sunset)
     if windows:
-        cols = max(3, int(w / 1.5))
-        rows = max(3, int(h / 1.9))
+        cols = max(4, int(w / 1.15))
+        rows = max(4, int(h / 1.55))
         for r in range(rows):
-            wy = 1.4 + r * 1.9
+            wy = 1.3 + r * 1.55
             if wy > h - 0.7:
                 break
             for c in range(cols):
                 wx = -w / 2 + w * (c + 0.5) / cols
-                lit = rnd.random() < 0.42
-                obj('sky_win', g_plane(0.55, 0.85),
+                lit = rnd.random() < 0.3
+                obj('sky_win', g_plane(0.42, 0.68),
                     _WIN_LIT if lit else _WIN_DARK,
                     (wx, wy, 2.03), parent=g, ink=0,
                     share='skywin_lit' if lit else 'skywin_dark')
@@ -105,15 +107,15 @@ def _skyline_block(x, z, w, h, mats, roof_mat, windows=False, seed=0):
 # Row layout: (z, mats, roof, windows, [(x, w, h), ...])
 # Sun azimuth guard: blocks near x=-16..-8 stay h<=12.5 (disc elev ~15deg).
 _ROWS6 = [
-    (-24, _SKY_NEAR, _SKY_ROOF, True, [
-        (-26, 9, 11), (-17.5, 8, 12.5), (-9.5, 7.5, 11.5), (-2, 8, 13),
-        (6, 8, 12), (14, 8, 14), (22.5, 9, 13), (31.5, 9, 15)]),
-    (-35, _SKY_MID, _SKY_ROOF2, True, [
-        (-34, 11, 14), (-22, 10, 12.5), (-11, 10, 12), (0, 11, 16),
-        (11.5, 10, 17.5), (22.5, 11, 16), (34, 11, 18)]),
-    (-50, _SKY_FAR, _SKY_ROOF2, False, [
-        (-42, 14, 19), (-27, 13, 17), (-13, 13, 16), (2, 14, 21),
-        (17, 13, 23), (31, 14, 20), (46, 14, 22)]),
+    (-27, _SKY_NEAR, _SKY_ROOF, True, [
+        (-26, 9, 10), (-17.5, 8, 11), (-9.5, 7.5, 10.5), (-2, 8, 11.5),
+        (6, 8, 11), (14, 8, 12.5), (22.5, 9, 12), (31.5, 9, 13)]),
+    (-38, _SKY_MID, _SKY_ROOF2, True, [
+        (-34, 11, 13), (-22, 10, 11.5), (-11, 10, 11), (0, 11, 15),
+        (11.5, 10, 16.5), (22.5, 11, 15), (34, 11, 17)]),
+    (-54, _SKY_FAR, _SKY_ROOF2, False, [
+        (-42, 14, 18), (-27, 13, 16), (-13, 13, 15), (2, 14, 20),
+        (17, 13, 22), (31, 14, 19), (46, 14, 21)]),
 ]
 _seed6 = 0
 for _z, _mats, _roof, _wins, _blocks in _ROWS6:
@@ -245,7 +247,7 @@ for _bi, _bg in enumerate(_bldgs6[:8]):
         obj('dormer6', g_box(0.62, 0.85, 0.55), STONE6,
             (_dx, _h + _mh * 0.42, 1.18), parent=_bg, ink=0)
         obj('dormer6_win', g_plane(0.4, 0.58),
-            mat_toon('#ffe2a0', 0.35, 0.3, '#ffd98a', 0.7),
+            mat_toon('#d9c9a4', 0.4, 0.3, '#e8cf96', 0.3),
             (_dx, _h + _mh * 0.42, 1.47), parent=_bg, ink=0)
         obj('dormer6_cap', g_box(0.78, 0.09, 0.72), _slate,
             (_dx, _h + _mh * 0.42 + 0.5, 1.18), (0.4, 0, 0), parent=_bg, ink=0)
@@ -366,7 +368,12 @@ for _mat in (LEAF_GREEN, LEAF_GREEN2):
 build_plane_tree(ST, -8.2, -9.6, 6.8, 21)
 build_plane_tree(ST, 8.8, -10.0, 6.4, 22)
 build_plane_tree(ST, -12.8, -3.5, 6.2, 23)
-print('e6: 3 new framing plane trees planted')
+for _p in [o for o in list(S.objects) if o.name.startswith('leafpuff')]:
+    try:
+        bpy.data.objects.remove(_p, do_unlink=True)
+    except Exception:
+        pass
+print('e6: 3 new framing plane trees planted (leafpuff balls deleted)')
 
 # 3c. dense bigger cards on every plane tree (old + new)
 _card6_n = 0
@@ -395,7 +402,7 @@ def _green_cluster(cx, cy, cz, rx, ry, n):
         _px = cx + _m6.sin(_ph) * _m6.cos(_th) * rx * _rr
         _py = cy + _m6.cos(_ph) * ry * _rr
         _pz = cz + _m6.sin(_ph) * _m6.sin(_th) * rx * _rr
-        _s = R6.uniform(1.1, 1.8)
+        _s = R6.uniform(1.4, 2.2)
         _o = obj('leafcard6g', g_plane(0.8, 0.62), LEAF_M, (_px, _py, _pz),
                  (R6.uniform(0, 6.28), R6.uniform(0, 6.28), R6.uniform(0, 6.28)),
                  parent=ST, ink=0, shadow=True)
@@ -404,8 +411,8 @@ def _green_cluster(cx, cy, cz, rx, ry, n):
     return cnt
 
 _gn = 0
-_gn += _green_cluster(-9, 3.0, -6, 2.3, 1.5, 55)     # island_tree_02 foreground
-_gn += _green_cluster(9.5, 3.2, -7, 2.1, 1.4, 45)    # searsia right
+_gn += _green_cluster(-9, 2.3, -6, 2.6, 1.6, 95)     # island_tree_02 foreground
+_gn += _green_cluster(9.5, 2.6, -7, 2.3, 1.5, 70)    # searsia right
 _gn += _green_cluster(11, 2.8, 3, 2.0, 1.3, 35)      # island right-mid
 _gn += _green_cluster(-12, 3.4, -9, 2.2, 1.4, 35)    # island far left
 print('e6: +', _gn, 'green cards over grey glTF canopies')
