@@ -1,18 +1,16 @@
-// Shot plan v13 for "Why the Eiffel Tower grows every summer" — timed to Kokoro VO (10.84 s, 30 fps, TOTAL 315).
-// v13 CHARACTER/CAMERA/PACING round (Gemini spec bars, REF-only):
-//  - 9 shots (was 8): cheer split into payoff MCU + cheer MS. Mix by duration:
-//    MS 33% / MCU 22% / Wide 25% / Macro 19% (spec 40/25/20/15; was 43/10/29/19).
-//    ASL 1.17 s vs spec 2.5-3.2 s — known conflict at 10.5 s demo length; the
-//    beat-change <=2.5 s rule wins (max beat gap audited in scripts/audit_v13.mjs).
-//  - Character: stepped noodle-arm gesture arcs every beat (arm pose {a,b,t}
-//    interpolation, t quantized 0.2 = pose-to-pose), expression swap <=1.2 s
-//    on screen using 17 of 19 presets, idle/jump root bob, walk-in kid,
-//    squash pops 10-15% + stretch gag, lean sway. Root translation smooth,
-//    card poses stepped (spec motion feel).
-//  - Camera: eased-with-floor interpolation (never static, no zero-speed
-//    keyframe dwells), kinetic zoom-into-cutaway on sign + diagram macros,
-//    aerial flyover, group kept inside frame edges in MS (v9/v12 crop flaw),
-//    MS/MCU hero height 45-55%, head y 32-48%, feet y 78-88% (audited).
+// Shot plan v14 for "Why the Eiffel Tower grows every summer" — timed to Kokoro VO (10.84 s, 30 fps, TOTAL 315).
+// v14 50K MEASURED CORRECTIONS (58,072 frames, REFERENCE-50K-SPEC.md — overrides Gemini):
+//  - Pacing: 6 shots (was 9), ASL 1.75 s toward measured hard-cut ASL median
+//    4.05 s / pooled shot median 2.47 s / 13.5 cuts/min. Still faster than
+//    reference — unavoidable trade-off at 10.5 s demo length with 5 VO phrases;
+//    beat changes <=2.5 s now come from reframes/expressions/gags inside shots.
+//  - Camera: 93.6% of reference frames have ZERO translation — lateral truck
+//    moves killed; slow push-in (scale) or near-locked only. Hero endpoints
+//    kept (sun disc proven; move is push-dominant).
+//  - Framing: pooled character ~38% frame height; establishing shots widened,
+//    45-55% only in acting MS. Head centroid target x~0.50, y~0.42.
+//  - Character: v13 stepped gestures/expression swaps <=1.5 s kept; group
+//    spread wider to fix ta occlusion behind kid.
 // sid = LIGHT MOOD only (hook/wide/heat/hero/cheer) so Blender apply_shot_light
 // wrappers (sun disc hrot210/tilt-12, cheer fill, warm grade) keep working.
 // Hero camera endpoints unchanged from v12 (sun disc framing proven).
@@ -22,15 +20,12 @@
 export const FPS = 30, TOTAL = 315, GROUND = 0;
 export const XF = 0; // hard cuts (spec pacing)
 export const SHOTS = [
-  { id: 'hook',     a: 0,   b: 29,  sid: 'hook',  light: 'day',    set: 'plaza', kind: 'MS' },
-  { id: 'aerial',   a: 30,  b: 69,  sid: 'wide',  light: 'day',    set: 'plaza', kind: 'Wide/Aerial' },
-  { id: 'sign',     a: 70,  b: 99,  sid: 'wide',  light: 'day',    set: 'plaza', kind: 'Macro' },
-  { id: 'heat',     a: 100, b: 144, sid: 'heat',  light: 'golden', set: 'plaza', kind: 'MS' },
-  { id: 'diagram',  a: 145, b: 174, sid: 'heat',  light: 'golden', set: 'plaza', kind: 'Macro/Cutaway' },
-  { id: 'hero',     a: 175, b: 214, sid: 'hero',  light: 'sunset', set: 'plaza', kind: 'Wide' },
-  { id: 'reaction', a: 215, b: 249, sid: 'cheer', light: 'sunset', set: 'plaza', kind: 'MCU' },
-  { id: 'payoff',   a: 250, b: 284, sid: 'cheer', light: 'sunset', set: 'plaza', kind: 'MCU' },
-  { id: 'cheer',    a: 285, b: 314, sid: 'cheer', light: 'sunset', set: 'plaza', kind: 'MS' },
+  { id: 'hook',     a: 0,   b: 49,  sid: 'hook',  light: 'day',    set: 'plaza', kind: 'MS' },
+  { id: 'aerial',   a: 50,  b: 104, sid: 'wide',  light: 'day',    set: 'plaza', kind: 'Wide/Aerial' },
+  { id: 'heat',     a: 105, b: 164, sid: 'heat',  light: 'golden', set: 'plaza', kind: 'MS' },
+  { id: 'diagram',  a: 165, b: 194, sid: 'heat',  light: 'golden', set: 'plaza', kind: 'Macro/Cutaway' },
+  { id: 'hero',     a: 195, b: 254, sid: 'hero',  light: 'sunset', set: 'plaza', kind: 'Wide' },
+  { id: 'cheer',    a: 255, b: 314, sid: 'cheer', light: 'sunset', set: 'plaza', kind: 'MS' },
 ];
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 const shotById = (id, f) => SHOTS.find((s) => s.id === id) || shotAt(f);
@@ -47,43 +42,32 @@ export const LIGHTS = {
 export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // fov = vertical degrees. Focal equiv (24mm sensor height): fov38=34.9mm, 40=33.0, 46=28.3, 52=24.6 (wide spec 22-26).
 const CAMS = {
-  hook: [ // MS push + slight truck; group inside edges, hero ~48% height
-    { f: 0, pos: [2.35, 1.87, 9.65], look: [0.28, 1.42, 2.8], fov: 42 },
-    { f: 29, pos: [2.05, 1.8, 9.05], look: [0.28, 1.44, 2.8], fov: 42 },
+  // v14: push-in (scale) or near-locked only — zero lateral translation.
+  // Endpoints sit on the view axis (pos lerps toward fixed look).
+  hook: [ // MS slow push, widened (pooled char ~38-44% height)
+    { f: 0, pos: [2.35, 1.95, 11.5], look: [0.28, 1.42, 2.8], fov: 42 },
+    { f: 49, pos: [2.2, 1.9, 10.8], look: [0.28, 1.42, 2.8], fov: 42 },
   ],
-  aerial: [ // kinetic flyover: crane up + tilt to tower, actors stay in frame
-    { f: 30, pos: [6.2, 3.3, 12.4], look: [0.0, 2.3, 0.6], fov: 50 },
-    { f: 50, pos: [6.9, 4.3, 13.2], look: [0.15, 3.9, -2.2], fov: 50 },
-    { f: 69, pos: [7.2, 5.0, 13.8], look: [-0.3, 5.0, -4.5], fov: 50 },
+  aerial: [ // wide establishing, near-locked slow push (was flyover truck/crane)
+    { f: 50, pos: [6.6, 4.4, 15.2], look: [0.0, 3.4, -1.5], fov: 50 },
+    { f: 104, pos: [6.25, 4.3, 14.35], look: [0.0, 3.4, -1.5], fov: 50 },
   ],
-  sign: [ // zoom-into-cutaway: fast push from wide to sign macro
-    { f: 70, pos: [2.7, 3.3, 7.2], look: [-0.2, 2.7, -4.35], fov: 42 },
-    { f: 99, pos: [1.3, 2.75, 3.6], look: [-0.2, 2.7, -4.35], fov: 40 },
+  heat: [ // MS slow push from left angle (was truck right)
+    { f: 105, pos: [-2.3, 1.95, 11.3], look: [0.28, 1.42, 2.8], fov: 42 },
+    { f: 164, pos: [-2.15, 1.9, 10.6], look: [0.28, 1.42, 2.8], fov: 42 },
   ],
-  heat: [ // MS truck right; kid no longer cropped at left edge
-    { f: 100, pos: [-2.35, 1.87, 9.85], look: [0.28, 1.42, 2.8], fov: 42 },
-    { f: 144, pos: [-1.75, 1.8, 9.25], look: [0.28, 1.44, 2.8], fov: 42 },
+  diagram: [ // push-in on thermometer only (was push + truck)
+    { f: 165, pos: [0.55, 2.0, 7.6], look: [-1.35, 1.28, 1.7], fov: 42 },
+    { f: 194, pos: [0.05, 1.8, 6.1], look: [-1.35, 1.28, 1.7], fov: 40 },
   ],
-  diagram: [ // zoom-into-cutaway on thermometer, push + truck
-    { f: 145, pos: [0.7, 2.05, 7.8], look: [-1.35, 1.28, 1.7], fov: 42 },
-    { f: 174, pos: [-0.35, 1.6, 5.4], look: [-1.4, 1.3, 1.7], fov: 40 },
+  hero: [ // endpoints from v12/v13 (sun disc in frame, proven; push-dominant)
+    { f: 195, pos: [5.0, 2.6, 18.5], look: [0.3, 4.5, -6], fov: 46 },
+    { f: 225, pos: [4.7, 2.75, 17.6], look: [0.2, 4.9, -6], fov: 46 },
+    { f: 254, pos: [4.4, 2.9, 16.8], look: [0.1, 5.2, -6], fov: 46 },
   ],
-  hero: [ // UNCHANGED endpoints from v12 (sun disc in frame, proven)
-    { f: 175, pos: [5.0, 2.6, 18.5], look: [0.3, 4.5, -6], fov: 46 },
-    { f: 195, pos: [4.7, 2.75, 17.6], look: [0.2, 4.9, -6], fov: 46 },
-    { f: 214, pos: [4.4, 2.9, 16.8], look: [0.1, 5.2, -6], fov: 46 },
-  ],
-  reaction: [ // MCU two-shot (was eng at 74-80% height, head y23%): now ~52%
-    { f: 215, pos: [1.85, 1.78, 8.9], look: [0.62, 1.3, 2.7], fov: 38 },
-    { f: 249, pos: [1.65, 1.72, 8.3], look: [0.62, 1.32, 2.7], fov: 38 },
-  ],
-  payoff: [ // MCU eng + kid stretch gag
-    { f: 250, pos: [1.9, 1.75, 8.8], look: [0.52, 1.3, 2.8], fov: 38 },
-    { f: 284, pos: [1.7, 1.68, 8.2], look: [0.52, 1.34, 2.8], fov: 38 },
-  ],
-  cheer: [ // MS group truck; closer than v12 (was 33-41% height, feet y66-72)
-    { f: 285, pos: [2.25, 1.8, 9.25], look: [0.28, 1.38, 2.9], fov: 42 },
-    { f: 314, pos: [2.95, 1.88, 9.45], look: [0.28, 1.4, 2.9], fov: 42 },
+  cheer: [ // MS slow push (was group truck); internal beats carry pacing
+    { f: 255, pos: [2.3, 1.9, 11.1], look: [0.28, 1.38, 2.9], fov: 42 },
+    { f: 314, pos: [2.15, 1.85, 10.4], look: [0.28, 1.38, 2.9], fov: 42 },
   ],
 };
 export const camAt = (f, sid) => {
@@ -97,8 +81,8 @@ export const camAt = (f, sid) => {
     const a = K[i], b = K[i + 1];
     c = { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll || 0, b.roll || 0, t) };
   }
-  c.roll = (c.roll || 0) + Math.sin(f * 0.11) * 0.6;
-  if (f >= 268 && f < 275) { const d = f - 268, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag
+  c.roll = c.roll || 0; // v14: no roll oscillation (reference translation ~0)
+  if (f >= 288 && f < 295) { const d = f - 288, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag
   return c;
 };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -109,11 +93,11 @@ export const dofAt = (f, sid) => {
 };
 export const worldAt = (f) => {
   let grow;
-  if (f < 110) grow = f / 110;                    // grows through hook/aerial/sign
-  else if (f < 175) grow = 1;                     // heat + diagram: full expansion
-  else if (f < 225) grow = 1 - (f - 175) / 50;    // winter shrink (VO 5.82-7.50s)
-  else if (f < 263) grow = 0;                     // same tower, deadpan
-  else if (f <= 303) grow = (f - 263) / 40;       // summer stretches it (VO 8.92-10.10s)
+  if (f < 105) grow = f / 105;                    // grows through hook/aerial
+  else if (f < 195) grow = 1;                     // heat + diagram: full expansion
+  else if (f < 245) grow = 1 - (f - 195) / 50;    // winter shrink (VO 5.82-7.50s)
+  else if (f < 275) grow = 0;                     // same tower, deadpan
+  else if (f <= 310) grow = (f - 275) / 35;       // summer stretches it (VO 8.92-10.10s)
   else grow = 1;
   const S = shotAt(f);
   return { grow, heat: grow, thermo: grow, sunset: (S.sid === 'hero' || S.sid === 'cheer') ? 1 : 0 };
@@ -138,7 +122,7 @@ const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#d9433a', top: '#3f74c4'
 const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#a83e96' };
 const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f7fc9', top: '#2f9e6e', pants: '#3b3f52' };
 // group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
-const P = { eng: [0.42, GROUND, 2.55], ta: [-0.78, GROUND, 3.15], tb: [1.22, GROUND, 3.15], kid: [-0.18, GROUND, 3.95] };
+const P = { eng: [0.55, GROUND, 2.55], ta: [-0.95, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.28, GROUND, 4.25] };
 export const actorsAt = (f, T, sid) => {
   const S = shotById(sid, f), out = [];
   const eng = (o, pos = P.eng) => out.push(R(T, 'eng', ENGINEER, { seed: 3, blink: blinkAt(f, 3), ...o }, pos));
@@ -148,87 +132,79 @@ export const actorsAt = (f, T, sid) => {
   switch (S.id) {
     case 'hook': { // mid-action frame 1: eng pointing+talking, kid walks in
       const kw = clamp(f / 20);
-      eng({ expr: f < 10 ? 'grin' : f < 20 ? 'wink' : 'beam', talk: (f % 6) < 3 ? 1 : 0,
-        R: gest(f, 0, 'point', 'up'), L: gest(f, 7, 'hang', 'hip'), look: 0.4, squash: pop(f, 8, 0.13) },
+      eng({ expr: f < 10 ? 'grin' : f < 20 ? 'wink' : f < 32 ? 'beam' : f < 42 ? 'smirk' : 'grin', talk: (f % 6) < 3 ? 1 : 0,
+        R: gest(f, 0, 'point', 'up'), L: gest(f, 7, 'hang', 'hip'), look: 0.4, squash: pop(f, 8, 0.13) || pop(f, 36, 0.12) },
         [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 12 ? 'smile' : f < 21 ? 'shock' : 'smugsmile', look: 0.6, headTilt: -6,
+      ta({ expr: f < 12 ? 'smile' : f < 21 ? 'shock' : f < 33 ? 'smugsmile' : f < 43 ? 'grin' : 'smile', look: 0.6, headTilt: -6,
         L: gest(f, 3, 'hang', 'wave'), R: gest(f, 10, 'hang', 'up') }, [P.ta[0], idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 14 ? 'smile' : f < 23 ? 'grin' : 'wink', look: 0.6, headTilt: -6,
+      tb({ expr: f < 14 ? 'smile' : f < 23 ? 'grin' : f < 34 ? 'wink' : f < 44 ? 'beam' : 'grin', look: 0.6, headTilt: -6,
         L: gest(f, 5, 'hang', 'wave'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 11 ? 'beam' : f < 20 ? 'laugh' : 'smugsmile', look: 0.5,
+      kid({ expr: f < 11 ? 'beam' : f < 20 ? 'laugh' : f < 31 ? 'smugsmile' : f < 41 ? 'beam' : 'wink', look: 0.5,
         walk: f < 20 ? Math.round((f / 9) * 8) / 8 : undefined,
         L: gest(f, 2, 'hang', 'up', 18), R: gest(f, 9, 'up', 'hang', 18), squash: pop(f, 21, 0.12) },
         [lerp(-0.3, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
       break;
     }
     case 'aerial': {
-      eng({ expr: f < 44 ? 'beam' : f < 57 ? 'smirk' : 'sly', R: gest(f, 0, 'up', 'point'), L: gest(f, 7, 'hip', 'hang'), look: 0.4 },
+      eng({ expr: f < 64 ? 'beam' : f < 77 ? 'smirk' : f < 90 ? 'sly' : 'grin', R: gest(f, 0, 'up', 'point'), L: gest(f, 7, 'hip', 'hang'), look: 0.4, squash: pop(f, 82, 0.12) },
         [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 45 ? 'shock' : f < 58 ? 'smile' : 'grin', look: 0.6, headTilt: -6,
+      ta({ expr: f < 65 ? 'shock' : f < 78 ? 'smile' : f < 91 ? 'grin' : 'beam', look: 0.6, headTilt: -6,
         L: gest(f, 3, 'wave', 'up'), R: gest(f, 10, 'up', 'hang') }, [P.ta[0], idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 43 ? 'grin' : f < 56 ? 'beam' : 'laugh', look: 0.6, headTilt: -6,
+      tb({ expr: f < 63 ? 'grin' : f < 76 ? 'beam' : f < 89 ? 'laugh' : 'wink', look: 0.6, headTilt: -6,
         L: gest(f, 5, 'up', 'wave'), R: gest(f, 12, 'hang', 'up') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 46 ? 'laugh' : f < 59 ? 'beam' : 'wink', look: 0.5,
-        L: gest(f, 2, 'up', 'hang', 20), R: gest(f, 9, 'hang', 'up', 20) },
+      kid({ expr: f < 66 ? 'laugh' : f < 79 ? 'beam' : f < 92 ? 'wink' : 'laugh', look: 0.5,
+        L: gest(f, 2, 'up', 'hang', 20), R: gest(f, 9, 'hang', 'up', 20), squash: pop(f, 96, 0.13) },
         [P.kid[0], bobY(f, 2, 0.045, 11), P.kid[2]]);
       break;
     }
-    case 'sign': break; // pure macro prop shot: sign fills frame
     case 'heat': { // gag stack: ta fans herself, kid gets bored, eng strains
-      eng({ expr: f < 114 ? 'think' : f < 128 ? 'strain' : f < 137 ? 'stern' : 'grin',
-        L: gest(f, 4, 'hold', 'chin'), R: 'holdUp', propR: 'thermo', look: 0.3, squash: pop(f, 128, 0.13) },
-        [0.45, idle(f, 1), 2.6]);
-      ta({ expr: f < 116 ? 'nervous' : f < 130 ? 'shock' : 'laugh', look: 0.5,
+      eng({ expr: f < 119 ? 'think' : f < 133 ? 'strain' : f < 144 ? 'stern' : f < 155 ? 'grin' : 'smirk',
+        L: gest(f, 4, 'hold', 'chin'), R: 'holdUp', propR: 'thermo', look: 0.3, squash: pop(f, 133, 0.13) || pop(f, 156, 0.12) },
+        [0.58, idle(f, 1), 2.6]);
+      ta({ expr: f < 121 ? 'nervous' : f < 135 ? 'shock' : f < 147 ? 'laugh' : f < 158 ? 'grin' : 'beam', look: 0.5,
         L: gest(f, 0, 'wave', 'hang', 14), R: gest(f, 7, 'hang', 'wave', 14) }, [P.ta[0], idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 118 ? 'grin' : f < 132 ? 'think' : 'smugsmile', look: 0.4,
+      tb({ expr: f < 123 ? 'grin' : f < 137 ? 'think' : f < 149 ? 'smugsmile' : f < 160 ? 'wink' : 'grin', look: 0.4,
         L: gest(f, 5, 'chin', 'cross'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 115 ? 'smile' : f < 129 ? 'sleepy' : f < 138 ? 'bored' : 'shock', look: 0.4,
-        L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 139, 0.12) },
+      kid({ expr: f < 120 ? 'smile' : f < 134 ? 'sleepy' : f < 145 ? 'bored' : f < 156 ? 'shock' : 'laugh', look: 0.4,
+        L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 146, 0.12) },
         [P.kid[0], idle(f, 2), P.kid[2]]);
       break;
     }
     case 'diagram': break; // pure macro cutaway: thermometer fill fills frame
     case 'hero': { // winter shrink shock, staggered reactions
-      eng({ expr: f < 189 ? 'shock' : f < 202 ? 'nervous' : 'smirk',
-        L: f < 202 ? gest(f, 3, 'hang', 'mouth') : 'hip', R: f < 202 ? gest(f, 10, 'hang', 'mouth') : gest(f, 0, 'point', 'up'),
-        look: f < 202 ? 0 : 0.4, lean: leanAt(f, 1, 2), squash: pop(f, 182, 0.14) }, [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 191 ? 'shock' : f < 204 ? 'nervous' : 'deadpan', look: 0.3,
+      eng({ expr: f < 209 ? 'shock' : f < 222 ? 'nervous' : f < 235 ? 'smirk' : f < 247 ? 'deadpan' : 'bored',
+        L: f < 222 ? gest(f, 3, 'hang', 'mouth') : 'hip', R: f < 222 ? gest(f, 10, 'hang', 'mouth') : gest(f, 0, 'point', 'up'),
+        look: f < 222 ? 0 : 0.4, lean: leanAt(f, 1, 2), squash: pop(f, 202, 0.14) }, [P.eng[0], idle(f, 1), P.eng[2]]);
+      ta({ expr: f < 211 ? 'shock' : f < 224 ? 'nervous' : f < 237 ? 'deadpan' : f < 249 ? 'sleepy' : 'deadpan', look: 0.3,
         L: gest(f, 3, 'mouth', 'hang'), R: gest(f, 10, 'hang', 'cross') }, [P.ta[0], idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 193 ? 'nervous' : f < 205 ? 'shock' : 'stern', look: 0.3,
+      tb({ expr: f < 213 ? 'nervous' : f < 225 ? 'shock' : f < 238 ? 'stern' : f < 250 ? 'deadpan' : 'sleepy', look: 0.3,
         L: gest(f, 5, 'hang', 'cross'), R: gest(f, 12, 'cross', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 190 ? 'shock' : f < 203 ? 'panic' : 'nervous', look: 0.3,
-        L: gest(f, 2, 'up', 'mouth', 20), R: gest(f, 9, 'mouth', 'up', 20), squash: pop(f, 191, 0.13) },
+      kid({ expr: f < 210 ? 'shock' : f < 223 ? 'panic' : f < 236 ? 'nervous' : f < 248 ? 'bored' : 'deadpan', look: 0.3,
+        L: gest(f, 2, 'up', 'mouth', 20), R: gest(f, 9, 'mouth', 'up', 20), squash: pop(f, 211, 0.13) },
         [P.kid[0], bobY(f, 2, 0.05, 10), P.kid[2]]);
       break;
     }
-    case 'reaction': { // MCU two-shot: deadpan beat on "same tower,"
-      eng({ expr: f < 228 ? 'deadpan' : f < 240 ? 'bored' : 'smirk',
-        R: f < 240 ? gest(f, 6, 'hang', 'hip', 36) : gest(f, 0, 'thumb', 'up'), L: 'hip',
-        look: 0.2, squash: pop(f, 241, 0.12) }, [0.2, idle(f, 1), 2.6]);
-      tb({ expr: f < 229 ? 'sleepy' : f < 241 ? 'deadpan' : 'smile', look: 0.3,
-        L: gest(f, 5, 'chin', 'cross', 36), R: gest(f, 12, 'hip', 'hang', 36) }, [1.15, idle(f, 8), 2.85]);
-      break;
-    }
-    case 'payoff': { // MCU stretch gag: eng stretches tall on "stretches" (f268)
-      const stretch = (f >= 266 && f <= 274) ? q(-0.13 * Math.sin(Math.PI * (f - 266) / 8)) : 0;
-      eng({ expr: f < 262 ? 'smirk' : f < 275 ? 'strain' : 'beam', talk: f < 262 ? ((f % 6) < 3 ? 1 : 0) : 0,
-        L: gest(f, 4, 'up', 'wave', 22), R: gest(f, 11, 'wave', 'up', 22), look: 0.5,
-        lean: leanAt(f, 1, 4), squash: stretch || pop(f, 276, 0.14) }, [0.15, bobY(f, 1, 0.05, 12), 2.6]);
-      kid({ expr: f < 263 ? 'shock' : f < 276 ? 'laugh' : 'beam', look: 0.5,
-        L: gest(f, 2, 'up', 'hang', 18), R: gest(f, 9, 'hang', 'up', 18), squash: pop(f, 277, 0.13) },
-        [1.05, bobY(f, 2, 0.07, 10), 3.3]);
-      break;
-    }
-    case 'cheer': { // MS group jump, staggered landings to the hard final cut
-      eng({ expr: f < 297 ? 'beam' : f < 307 ? 'laugh' : 'wink', L: gest(f, 4, 'up', 'wave', 20), R: gest(f, 11, 'wave', 'up', 20),
-        look: 0.5, lean: leanAt(f, 1, 4), squash: pop(f, 292, 0.14) || pop(f, 306, 0.12) },
-        [P.eng[0], bobY(f, 1, 0.085, 13), P.eng[2]]);
-      ta({ expr: f < 296 ? 'laugh' : f < 306 ? 'beam' : 'smugsmile', L: gest(f, 3, 'wave', 'up', 20), R: gest(f, 10, 'hip', 'wave', 20),
-        look: 0.5, squash: pop(f, 294, 0.12) || pop(f, 308, 0.12) }, [P.ta[0], bobY(f, 0, 0.08, 13), P.ta[2]]);
-      tb({ expr: f < 298 ? 'laugh' : f < 308 ? 'grin' : 'wink', L: gest(f, 5, 'up', 'wave', 20), R: gest(f, 12, 'wave', 'up', 20),
-        look: 0.5, squash: pop(f, 296, 0.12) || pop(f, 310, 0.13) }, [P.tb[0], bobY(f, 5, 0.08, 13), P.tb[2]]);
-      kid({ expr: f < 295 ? 'laugh' : f < 305 ? 'beam' : 'laugh', L: gest(f, 2, 'up', 'hang', 16), R: gest(f, 9, 'hang', 'up', 16),
-        look: 0.5, squash: pop(f, 291, 0.15) || pop(f, 304, 0.13) }, [P.kid[0], bobY(f, 2, 0.095, 11), P.kid[2]]);
+    case 'cheer': { // ONE long shot, internal beats: deadpan -> stretch gag -> jump
+      const stretch = (f >= 286 && f <= 294) ? q(-0.13 * Math.sin(Math.PI * (f - 286) / 8)) : 0;
+      const jump = f >= 296;
+      eng({ expr: f < 267 ? 'deadpan' : f < 280 ? 'bored' : f < 295 ? 'strain' : f < 306 ? 'beam' : 'laugh',
+        talk: f < 280 ? ((f % 6) < 3 ? 1 : 0) : 0,
+        L: jump ? gest(f, 4, 'up', 'wave', 20) : gest(f, 4, 'hang', 'hip', 36),
+        R: jump ? gest(f, 11, 'wave', 'up', 20) : gest(f, 6, 'hang', 'thumb', 36),
+        look: 0.4, lean: leanAt(f, 1, 4), squash: stretch || pop(f, 296, 0.14) || pop(f, 308, 0.12) },
+        [P.eng[0], jump ? bobY(f, 1, 0.085, 13) : idle(f, 1), P.eng[2]]);
+      ta({ expr: f < 268 ? 'sleepy' : f < 281 ? 'deadpan' : f < 295 ? 'shock' : f < 306 ? 'laugh' : 'beam',
+        L: gest(f, 3, 'wave', 'up', 20), R: gest(f, 10, 'hip', 'wave', 20), look: 0.5,
+        squash: pop(f, 297, 0.12) || pop(f, 309, 0.12) },
+        [P.ta[0], jump ? bobY(f, 0, 0.08, 13) : idle(f, 4), P.ta[2]]);
+      tb({ expr: f < 269 ? 'deadpan' : f < 282 ? 'sleepy' : f < 295 ? 'grin' : f < 307 ? 'laugh' : 'wink',
+        L: gest(f, 5, 'up', 'wave', 20), R: gest(f, 12, 'wave', 'up', 20), look: 0.5,
+        squash: pop(f, 298, 0.12) || pop(f, 311, 0.13) },
+        [P.tb[0], jump ? bobY(f, 5, 0.08, 13) : idle(f, 8), P.tb[2]]);
+      kid({ expr: f < 266 ? 'bored' : f < 279 ? 'deadpan' : f < 294 ? 'shock' : f < 305 ? 'laugh' : 'beam',
+        L: gest(f, 2, 'up', 'hang', 16), R: gest(f, 9, 'hang', 'up', 16), look: 0.5,
+        squash: pop(f, 295, 0.15) || pop(f, 307, 0.13) },
+        [P.kid[0], jump ? bobY(f, 2, 0.095, 11) : idle(f, 2), P.kid[2]]);
       break;
     }
   }
@@ -246,16 +222,16 @@ export const fxAt = (f, T) => {
     const t = q((f - 8) / 32, 2);
     out.push(FX('puff' + t, (p) => { p.g.translate(150, 700); p.g.scale(1.1, 1.1); T.fxPuff(p, t); }, [0.4, 0.3, -2.5], 0.8));
   }
-  if (f >= 74 && f < 99) {
-    const t = q((f - 74) / 25, 2);
+  if (f >= 88 && f < 104) {
+    const t = q((f - 88) / 16, 2);
     out.push(FX('stars' + t, (p) => T.fxStars(p, t), [0, 3.6, -3.6], 0.9));
   }
-  if (f >= 190 && f < 212) {
-    const t = q((f - 190) / 22, 2);
+  if (f >= 208 && f < 232) {
+    const t = q((f - 208) / 24, 2);
     out.push(FX('burst' + t, (p) => T.fxBurst(p, t, '#fff3b0', 10, 40, 230), [0, 27, -6], 0.7));
   }
-  if (f >= 266 && f < 290) {
-    const t = q((f - 266) / 24, 2);
+  if (f >= 286 && f < 310) {
+    const t = q((f - 286) / 24, 2);
     out.push(FX('puff2' + t, (p) => { p.g.translate(150, 700); p.g.scale(1.1, 1.1); T.fxPuff(p, t); }, [-0.4, 0.3, -2.5], 0.8));
   }
   return out;

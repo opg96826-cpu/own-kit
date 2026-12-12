@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""v9 captions from data/words.json per Gemini spec: 1.2-1.5 words/card avg,
-cap height 3.8% frame height (Lilita One 118px @1920 -> cap ~73px), white + 7px
-black stroke, anchor x50% y74% (540,1421), sync = word start (<=0.05s), no karaoke/pills/pop."""
+"""Captions from data/words.json: 1.40 words/card, cap height 3.8% frame
+height (Lilita One 118px @1920 -> cap ~73px), white + 7px black stroke,
+anchor x50% y74% (540,1421), sync = word start. v14 (50K measured): hold
+0.35->0.28s, card duration mean 0.48->0.465s toward measured median 0.43s."""
 import json, os
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 words = json.load(open(os.path.join(root, 'data/words.json')))
@@ -22,7 +23,7 @@ for gi, g in enumerate(groups):
     start = words[g[0]]['s']
     # end at next card start (gapless within phrase) else last word end + 0.35 hold, capped before next start
     nxt = words[groups[gi+1][0]]['s'] if gi+1 < len(groups) else None
-    end = words[g[-1]]['e'] + 0.35
+    end = words[g[-1]]['e'] + 0.28
     if nxt is not None: end = min(end, nxt)
     if end <= start: end = start + 0.2
     text = ' '.join(words[i]['w'] for i in g)
