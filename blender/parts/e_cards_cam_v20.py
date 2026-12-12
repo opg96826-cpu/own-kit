@@ -208,6 +208,7 @@ for _word, _bx, _board in (('CAFE', -3.4, '#24443e'),
         _cu.space_character = 1.3
         _so = bpy.data.objects.new('v20_sign_text', _cu)
         S.collection.objects.link(_so)
+        _so.parent = ST  # Y-up set coords; unparented = under the floor
         _so.location = (_bx, 4.35, _bz + 0.055)
         _so.data.materials.append(_cream20)
     except Exception as _e:
@@ -250,6 +251,10 @@ for _wx in (-4.0, -2.0, 5.0, 7.0):
         _sphere12('v20_flower', 0.045, _flower20[(_j + int(_wx)) % 4],
                   (_fx + 0.04, 3.38, FRONT_Z + 0.34))
     _bump20('flower_box', 11)
+for _o in list(S.objects):
+    if _o.name.startswith('v19_sign_text') and _o.parent is None:
+        _o.parent = ST
+        _bump20('v19_text_reparented')
 print('e20: facade sightline detail', E20_COUNTS)
 
 # ================= 4. CHEER DESAT ONLY, WARMTH HELD ====================
