@@ -34,7 +34,7 @@ def _bump6(cat, n=1):
 
 STONE6 = mat_pbr('stone_tiles', uv_scale=1.0)
 DARK6 = mat_toon('#2c2620', 0.75)
-SLATE6 = mat_toon('#5d6874', 0.85)
+SLATE6 = mat_toon('#66707a', 0.85)
 SLATE6B = mat_toon('#68727e', 0.85)
 TERRA6 = mat_pbr('brick_wall_02', uv_scale=1.0)
 CREAM6 = mat_toon('#e8dcc4', 0.9)
@@ -48,7 +48,7 @@ def _haze_mat(col, emit_s=0.22):
 _SKY_NEAR = [_haze_mat(c) for c in ('#8d7c68', '#7e7264', '#96836c', '#776e66')]
 _SKY_MID = [_haze_mat(c, 0.26) for c in ('#7d7a72', '#6f7680', '#877a6c', '#757b84')]
 _SKY_FAR = [_haze_mat(c, 0.3) for c in ('#8b929c', '#7e8894', '#948d84')]
-_SKY_ROOF = _haze_mat('#55606c', 0.18)
+_SKY_ROOF = _haze_mat('#626c76', 0.18)
 _SKY_ROOF2 = _haze_mat('#606a76', 0.18)
 _WIN_LIT = mat_emit('#ffca7a', 1.6)
 _WIN_DARK = mat_toon('#4a5563', 0.6)
@@ -153,10 +153,22 @@ _WNT.links.new(_sep6.outputs['Z'], _neg6.inputs[0])
 _map6 = _WNT.nodes.new('ShaderNodeMapRange')
 _map6.interpolation_type = 'SMOOTHSTEP'
 _map6.inputs['From Min'].default_value = -0.01
-_map6.inputs['From Max'].default_value = 0.20
+_map6.inputs['From Max'].default_value = 0.23
 _map6.inputs['To Min'].default_value = 0.0
 _map6.inputs['To Max'].default_value = 1.0
 _WNT.links.new(_neg6.outputs[0], _map6.inputs['Value'])
+_right6 = _WNT.nodes.new('ShaderNodeMapRange')
+_right6.interpolation_type = 'SMOOTHSTEP'
+_right6.inputs['From Min'].default_value = 0.3
+_right6.inputs['From Max'].default_value = -0.2
+_right6.inputs['To Min'].default_value = 0.0
+_right6.inputs['To Max'].default_value = 1.0
+_WNT.links.new(_sep6.outputs['X'], _right6.inputs['Value'])
+_thr6 = _WNT.nodes.new('ShaderNodeMath'); _thr6.operation = 'MULTIPLY_ADD'
+_thr6.inputs[1].default_value = 0.22
+_thr6.inputs[2].default_value = 0.23
+_WNT.links.new(_right6.outputs['Result'], _thr6.inputs[0])
+_WNT.links.new(_thr6.outputs[0], _map6.inputs['From Max'])
 # haze gradient colour by elevation (warm horizon -> pale sky)
 _hmap6 = _WNT.nodes.new('ShaderNodeMapRange')
 _hmap6.interpolation_type = 'SMOOTHSTEP'
@@ -351,7 +363,7 @@ for _mat in list(bpy.data.materials):
     if _b is not None:
         try:
             _b.inputs['Emission Color'].default_value = hexc('#2e5a1e')
-            _b.inputs['Emission Strength'].default_value = 0.14
+            _b.inputs['Emission Strength'].default_value = 0.25
         except Exception:
             pass
     _leaf_n += 1
