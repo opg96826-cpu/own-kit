@@ -169,14 +169,14 @@ def apply_shot_light(sid):
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.52
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.0, 1.0, 0.975, 1.0)
-                _CB10.inputs[6].default_value = (1.005, 1.0, 0.99, 1.0)
-            fill.data.color = (1.0, 0.80, 0.60)
+                _CB10.inputs[8].default_value = (0.97, 1.0, 1.01, 1.0)
+                _CB10.inputs[6].default_value = (0.99, 1.0, 1.01, 1.0)
+            fill.data.color = (1.0, 0.84, 0.66)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 32.0
+                _BOUNCE10.data.energy = 26.0
         elif sid == 'cheer':
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.52
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.50
             # gain/gamma/fill/bounce: v10 values, re-asserted (hold)
             if _CB10 is not None:
                 _CB10.inputs[8].default_value = (1.015, 1.0, 0.955, 1.0)
@@ -188,8 +188,8 @@ def apply_shot_light(sid):
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.43
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (0.985, 1.0, 1.02, 1.0)
-                _CB10.inputs[6].default_value = (0.99, 1.0, 1.01, 1.0)
+                _CB10.inputs[8].default_value = (0.96, 1.0, 1.05, 1.0)
+                _CB10.inputs[6].default_value = (0.98, 1.0, 1.02, 1.0)
     except Exception as _e:
         print('e11 WARN per-shot grade failed:', _e)
 print('e11 DONE: relief + seams + bevel + day cooling + hero trim')
