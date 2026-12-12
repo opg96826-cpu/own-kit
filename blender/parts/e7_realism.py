@@ -374,6 +374,39 @@ def apply_shot_light(sid):
             _GRADE7['hs'].inputs['Saturation'].default_value = 1.08
 print('e7: warm fill + sky sat 1.6 + exposure/grade per shot armed')
 
+
+# ================= 5. GROUND: NO GRASS FLOOR (user feedback Dec 12 ~11:32) ======
+# "too much grass on the floor It looks unrealistic" — plaza must read as
+# paved Paris cobblestone. Removed: the two 20x12 m grass_ground lawn planes,
+# the centre dirt plane (cobble plaza_ground already runs underneath), all
+# ~79 cone tufts (237 dark-green spikes scattered on the cobbles), and all
+# grass_medium_01 model clumps. Kept: a dozen tiny weed tufts only at the
+# facade base / plaza edges, scale 0.45, where weeds between cobbles belong.
+_grass_del = 0
+for _o in list(S.objects):
+    try:
+        _n = _o.name.lower()
+    except Exception:
+        continue  # already deleted with its parent hierarchy
+    if _n.startswith(('grass_1', 'grass_2', 'grass_medium')) or _n == 'dirt' or _n.startswith('dirt.'):
+        _delete_hierarchy(_o); _grass_del += 1
+_tuft_del = 0
+for _o in list(S.objects):
+    try:
+        _is_tuft = _o.name.startswith('tuft')
+    except Exception:
+        continue
+    if _is_tuft:
+        _delete_hierarchy(_o); _tuft_del += 1
+print('e7: grass floor removed:', _grass_del, 'lawn/dirt/clump objects,',
+      _tuft_del, 'tuft groups')
+_bump7('grass_removed', _grass_del + _tuft_del)
+for _wx in (-11, -8.5, -5, -1.5, 2.5, 5.5, 9, 12):
+    tuft(_wx + R7.uniform(-0.4, 0.4), -10.7, 0.45)   # facade-base weeds only
+for _wx, _wz in ((-13.5, 2), (-13.5, 6), (13.5, 0), (13.5, 5)):
+    tuft(_wx, _wz, 0.45)                             # plaza-edge weeds only
+print('e7: 12 tiny edge weeds kept (facade base + plaza edges), plaza is cobble')
+
 # ================= TOTALS ==========================================================
 _tot7_tris = 0
 _tot7_objs = 0
