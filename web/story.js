@@ -48,8 +48,8 @@ export const lightFor = (S, f) => ({ ...LIGHTS[S.light] });
 // fov = vertical degrees. Focal equiv (24mm sensor height): fov38=34.9mm, 40=33.0, 46=28.3, 52=24.6 (wide spec 22-26).
 const CAMS = {
   hook: [ // MS push + slight truck; group inside edges, hero ~48% height
-    { f: 0, pos: [2.3, 1.85, 9.3], look: [0.28, 1.42, 2.8], fov: 42 },
-    { f: 29, pos: [2.0, 1.78, 8.7], look: [0.28, 1.44, 2.8], fov: 42 },
+    { f: 0, pos: [2.35, 1.87, 9.65], look: [0.28, 1.42, 2.8], fov: 42 },
+    { f: 29, pos: [2.05, 1.8, 9.05], look: [0.28, 1.44, 2.8], fov: 42 },
   ],
   aerial: [ // kinetic flyover: crane up + tilt to tower, actors stay in frame
     { f: 30, pos: [6.2, 3.3, 12.4], look: [0.0, 2.3, 0.6], fov: 50 },
@@ -61,8 +61,8 @@ const CAMS = {
     { f: 99, pos: [1.3, 2.75, 3.6], look: [-0.2, 2.7, -4.35], fov: 40 },
   ],
   heat: [ // MS truck right; kid no longer cropped at left edge
-    { f: 100, pos: [-2.3, 1.85, 9.5], look: [0.28, 1.42, 2.8], fov: 42 },
-    { f: 144, pos: [-1.7, 1.78, 8.9], look: [0.28, 1.44, 2.8], fov: 42 },
+    { f: 100, pos: [-2.35, 1.87, 9.85], look: [0.28, 1.42, 2.8], fov: 42 },
+    { f: 144, pos: [-1.75, 1.8, 9.25], look: [0.28, 1.44, 2.8], fov: 42 },
   ],
   diagram: [ // zoom-into-cutaway on thermometer, push + truck
     { f: 145, pos: [0.7, 2.05, 7.8], look: [-1.35, 1.28, 1.7], fov: 42 },
@@ -82,8 +82,8 @@ const CAMS = {
     { f: 284, pos: [1.7, 1.68, 8.2], look: [0.52, 1.34, 2.8], fov: 38 },
   ],
   cheer: [ // MS group truck; closer than v12 (was 33-41% height, feet y66-72)
-    { f: 285, pos: [2.2, 1.78, 8.9], look: [0.28, 1.38, 2.9], fov: 42 },
-    { f: 314, pos: [2.9, 1.86, 9.1], look: [0.28, 1.4, 2.9], fov: 42 },
+    { f: 285, pos: [2.25, 1.8, 9.25], look: [0.28, 1.38, 2.9], fov: 42 },
+    { f: 314, pos: [2.95, 1.88, 9.45], look: [0.28, 1.4, 2.9], fov: 42 },
   ],
 };
 export const camAt = (f, sid) => {
@@ -138,7 +138,7 @@ const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#d9433a', top: '#3f74c4'
 const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#a83e96' };
 const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f7fc9', top: '#2f9e6e', pants: '#3b3f52' };
 // group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
-const P = { eng: [0.55, GROUND, 2.6], ta: [-0.62, GROUND, 3.05], tb: [1.12, GROUND, 3.05], kid: [-0.08, GROUND, 3.85] };
+const P = { eng: [0.42, GROUND, 2.55], ta: [-0.78, GROUND, 3.15], tb: [1.22, GROUND, 3.15], kid: [-0.18, GROUND, 3.95] };
 export const actorsAt = (f, T, sid) => {
   const S = shotById(sid, f), out = [];
   const eng = (o, pos = P.eng) => out.push(R(T, 'eng', ENGINEER, { seed: 3, blink: blinkAt(f, 3), ...o }, pos));
@@ -158,7 +158,7 @@ export const actorsAt = (f, T, sid) => {
       kid({ expr: f < 11 ? 'beam' : f < 20 ? 'laugh' : 'smugsmile', look: 0.5,
         walk: f < 20 ? Math.round((f / 9) * 8) / 8 : undefined,
         L: gest(f, 2, 'hang', 'up', 18), R: gest(f, 9, 'up', 'hang', 18), squash: pop(f, 21, 0.12) },
-        [lerp(-0.45, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
+        [lerp(-0.3, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
       break;
     }
     case 'aerial': {
