@@ -103,7 +103,7 @@ export const worldAt = (f) => {
   return { grow, heat: grow, thermo: grow, sunset: (S.sid === 'hero' || S.sid === 'cheer') ? 1 : 0 };
 };
 const blinkAt = (f, seed) => { const per = 52 + (seed * 17) % 31, ph = (f + seed * 13) % per; return ph < 3 ? 1 : 0; };
-const drawRick = (T, o, opts) => (p) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(1.12, 1.12); T.rick(g, o, opts); g.restore(); };
+const drawRick = (T, o, opts) => (p) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(1.27, 1.27); T.rick(g, o, opts); g.restore(); };
 const R = (T, who, o, opts, pos, extra = {}) => ({ key: who + JSON.stringify(o) + JSON.stringify(opts), draw: drawRick(T, o, opts), x: pos[0], y: pos[1], z: pos[2], ...extra });
 // squash pop with stretch rebound: +q0 squash 2f, then -40% stretch 2f (10-15% impacts)
 const pop = (f, at, q0 = 0.12) => { const d = f - at; if (d < 0 || d > 5) return 0;
@@ -117,10 +117,10 @@ const gest = (f, seed, a, b, per = 28) => {
 };
 const leanAt = (f, seed, amp = 2) => Math.round(Math.sin((f + seed) * 0.21) * amp / 2) * 2;
 // costume accents into spec 55-75% saturation (dress was 43%, tee 57%, hoodie 56%)
-const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#f5c02e', top: '#3f6a8a', pants: '#3b3f52', shoes: '#2b211c' };
-const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#d9433a', top: '#3f74c4', pants: '#3b3f52' };
-const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#a83e96' };
-const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f7fc9', top: '#2f9e6e', pants: '#3b3f52' };
+const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#e8a33d', top: '#46617d', pants: '#3b3f52', shoes: '#2b211c' };
+const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#b03a34', top: '#3a5f8a', pants: '#3b3f52' };
+const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#8a3a7d' };
+const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f5f8a', top: '#2e7d5b', pants: '#3b3f52' };
 // group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
 const P = { eng: [0.55, GROUND, 2.55], ta: [-1.05, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.05, GROUND, 4.25] };
 export const actorsAt = (f, T, sid) => {

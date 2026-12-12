@@ -407,3 +407,4 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v15 (Dec 12, 2026)
 - No new assets (279 files unchanged). Sunset grade trim + world detail round: blender/parts/e_cards_cam_v15.py (cheer/hero warmth+sat trimmed to 50K warm cluster, shadow-floor lift settled, v12 scatter de-toyed, plaza stains/cracks/damp/leaf drifts, foreground prop variety); web/story.js kid shifted left in heat MS (eng occlusion fix). Cards re-exported: 848, data/frames.json regenerated.
+- v15.4 character rebuild (user verdict: character below 4): web/toon.js rickBody matched to Ricks Clips type from ref frames — wide bean head (224x168), coat body ~0.85 head width boxy shoulders/widening hem, thin limbs (7.2), small hands/feet, ink 6, smaller deadpan face cluster, shallower grin, muted costume colours; web/story.js card scale 1.27. Cards re-exported: 848.
