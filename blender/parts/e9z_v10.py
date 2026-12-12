@@ -39,9 +39,9 @@ except Exception as _e:
 # Tall far-row blocks on the right occlude the kiara hill physically
 # (haze alone left a silhouette above hero rooftops in proof3).
 try:
-    _sky_block8(24, -56, 20, 27, 0, 0.14, 901)
-    _sky_block8(44, -58, 22, 30, 0, 0.14, 902)
-    _sky_block8(10, -58, 20, 29, 0, 0.14, 903)
+    _sky_block8(24, -56, 20, 22, 1, 0.10, 901)
+    _sky_block8(44, -58, 22, 24, 1, 0.10, 902)
+    _sky_block8(10, -58, 20, 23, 1, 0.10, 903)
     print('e10: 3 tall far skyline blocks added (hill occlusion)')
 except Exception as _e:
     print('e10 WARN hill occlusion blocks failed:', _e)
@@ -221,8 +221,8 @@ def apply_shot_light(sid):
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.50
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.03, 1.0, 0.94, 1.0)
-                _CB10.inputs[6].default_value = (1.025, 1.0, 0.975, 1.0)
+                _CB10.inputs[8].default_value = (1.015, 1.0, 0.955, 1.0)
+                _CB10.inputs[6].default_value = (1.015, 1.0, 0.985, 1.0)
             fill.data.color = (1.0, 0.76, 0.54)
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 40.0
