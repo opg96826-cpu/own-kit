@@ -22,6 +22,10 @@
 #  3. GREY BUSH: glTF leaf materials pushed greener/brighter (HS sat 2.0,
 #     green emission 0.42) + dense opaque green leaf-card shells over every
 #     hero-tree/shrub canopy (front-biased), so twigs stop showing through.
+#  v7.1 (proof run 48936009999 viewed): first grade OVERSHOT badly
+#  (sat 0.622 / warmth +0.214 vs REF 0.450/+0.094, mustard-orange cast).
+#  Dialled back: compositor HS 1.38/1.28 -> 1.16/1.12, warm gains halved,
+#  skyline tints desaturated/lightened, emission down, leaf emission down.
 #  4. GRADE TOWARD REF: hero/cheer fill recolored warm sunset bounce
 #     (energy unchanged), facade slate recolored warm zinc, sky saturation
 #     up (day 1.6 / sunset 1.6), exposure up a touch per segment, world PBR
@@ -89,17 +93,17 @@ def _wall7(name, tint, slug, emit_s):
     b.inputs['Emission Strength'].default_value = emit_s
     return m
 
-_NEAR7 = [_wall7('sky7_near%d' % i, c, s, 0.30) for i, (c, s) in enumerate((
-    ('#d9a878', 'yellow_plaster'), ('#c99a68', 'white_plaster_rough_01'),
-    ('#e0b184', 'yellow_plaster'), ('#bd8f62', 'worn_mossy_plasterwall')))]
-_MID7 = [_wall7('sky7_mid%d' % i, c, s, 0.36) for i, (c, s) in enumerate((
-    ('#d2a67a', 'yellow_plaster'), ('#c49a6e', 'white_plaster_rough_01'),
-    ('#dcb088', 'yellow_plaster')))]
-_FAR7 = [_wall7('sky7_far%d' % i, c, s, 0.44) for i, (c, s) in enumerate((
-    ('#dcb48c', 'yellow_plaster'), ('#d0aa80', 'white_plaster_rough_01'),
-    ('#e4c096', 'yellow_plaster')))]
-_ROOF7 = _wall7('sky7_roof', '#9a7c62', 'metal_plate', 0.16)
-_ROOF7B = _wall7('sky7_roofb', '#8d7160', 'metal_plate', 0.16)
+_NEAR7 = [_wall7('sky7_near%d' % i, c, s, 0.18) for i, (c, s) in enumerate((
+    ('#dcb98f', 'yellow_plaster'), ('#d0ab7e', 'white_plaster_rough_01'),
+    ('#e2c096', 'yellow_plaster'), ('#c7a075', 'worn_mossy_plasterwall')))]
+_MID7 = [_wall7('sky7_mid%d' % i, c, s, 0.22) for i, (c, s) in enumerate((
+    ('#dab98f', 'yellow_plaster'), ('#cfae84', 'white_plaster_rough_01'),
+    ('#e0c098', 'yellow_plaster')))]
+_FAR7 = [_wall7('sky7_far%d' % i, c, s, 0.28) for i, (c, s) in enumerate((
+    ('#e2c49c', 'yellow_plaster'), ('#d8ba92', 'white_plaster_rough_01'),
+    ('#e8cba4', 'yellow_plaster')))]
+_ROOF7 = _wall7('sky7_roof', '#ab9076', 'metal_plate', 0.10)
+_ROOF7B = _wall7('sky7_roofb', '#a1846c', 'metal_plate', 0.10)
 _FRAME7 = mat_toon('#e8d2a0', 0.85, 0.1, '#e8c88a', 0.22)
 _WINLIT7 = mat_emit('#ffc06a', 2.2)
 _WINDARK7 = mat_toon('#5a4636', 0.55, 0.25, '#7a5a3a', 0.12)
@@ -232,7 +236,7 @@ for _mat in list(bpy.data.materials):
     if _b is not None:
         try:
             _b.inputs['Emission Color'].default_value = hexc('#356b20')
-            _b.inputs['Emission Strength'].default_value = 0.42
+            _b.inputs['Emission Strength'].default_value = 0.32
         except Exception:
             pass
     _leaf7_n += 1
@@ -262,7 +266,7 @@ def _leaf7_mat():
         b.inputs['Base Color'].default_value = hexc('#4a7a2e')
     b.inputs['Roughness'].default_value = 0.85
     b.inputs['Emission Color'].default_value = hexc('#2f6a1e')
-    b.inputs['Emission Strength'].default_value = 0.38
+    b.inputs['Emission Strength'].default_value = 0.30
     try:
         m.surface_render_method = 'DITHERED'
     except Exception:
@@ -321,12 +325,12 @@ try:
     _ng7.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
     _rl7 = _ng7.nodes.new('CompositorNodeRLayers')
     _hs7 = _ng7.nodes.new('CompositorNodeHueSat')
-    _hs7.inputs['Saturation'].default_value = 1.32
+    _hs7.inputs['Saturation'].default_value = 1.14
     _hs7.inputs['Value'].default_value = 1.03
     _cb7 = _ng7.nodes.new('CompositorNodeColorBalance')
-    _cb7.inputs[4].default_value = (1.03, 1.0, 0.95, 1.0)    # Lift warm
-    _cb7.inputs[6].default_value = (1.04, 1.0, 0.94, 1.0)    # Gamma warm
-    _cb7.inputs[8].default_value = (1.07, 1.0, 0.90, 1.0)    # Gain warm
+    _cb7.inputs[4].default_value = (1.015, 1.0, 0.975, 1.0)    # Lift warm
+    _cb7.inputs[6].default_value = (1.02, 1.0, 0.97, 1.0)    # Gamma warm
+    _cb7.inputs[8].default_value = (1.035, 1.0, 0.95, 1.0)    # Gain warm
     _out7 = _ng7.nodes.new('NodeGroupOutput')
     _ng7.links.new(_rl7.outputs['Image'], _hs7.inputs['Image'])
     _ng7.links.new(_hs7.outputs['Image'], _cb7.inputs['Image'])
@@ -344,22 +348,22 @@ def apply_shot_light(sid):
     _orig7_apply(sid)
     try:
         if 'day' in _SKY_HS:
-            _SKY_HS['day'].inputs['Saturation'].default_value = 1.6
+            _SKY_HS['day'].inputs['Saturation'].default_value = 1.5
         if 'sunset' in _SKY_HS:
-            _SKY_HS['sunset'].inputs['Saturation'].default_value = 1.6
+            _SKY_HS['sunset'].inputs['Saturation'].default_value = 1.5
     except Exception:
         pass
     if sid in ('hero', 'cheer'):
-        fill.data.color = (1.0, 0.78, 0.55)   # warm sunset bounce, was blue
+        fill.data.color = (1.0, 0.85, 0.68)   # warm sunset bounce, was blue
         sun.data.color = (1.0, 0.58, 0.28)
         S.view_settings.exposure = 0.12 if sid == 'hero' else 0.58
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.38
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.16
     else:
         fill.data.color = (1.0, 0.92, 0.80)   # warm daylight bounce, was blue
-        S.view_settings.exposure = 0.10
+        S.view_settings.exposure = 0.05
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.12
 print('e7: warm fill + sky sat 1.6 + exposure/grade per shot armed')
 
 # ================= TOTALS ==========================================================
