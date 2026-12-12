@@ -2515,6 +2515,11 @@ const FACES = {
   panic:     { eyes: ["ring", "ring"], brows: [[-14, 4, 2], [-14, 4, 2]],   mouth: "o", sweat: true },
   strain:    { eyes: ["chev", "chev"], brows: [[14, -8, 0], [14, -8, 0]],   mouth: "squiggle", sweat: true },
   deadpan:   { eyes: ["half", "half"], brows: [[0, 0, 2], [0, 0, 2]],       mouth: "flat" },
+  // v20 beat variety (same type, wider emotional range per beat)
+  proud:     { eyes: ["happy", "dot"], brows: [[-7, -4, 9], [-3, -1, 6]],  mouth: "smirk" },
+  wow:       { eyes: ["ring", "ring"], brows: [[-13, -10, 9], [-13, -10, 9]], mouth: "open" },
+  determined:{ eyes: ["half", "half"], brows: [[10, -5, 1], [10, -5, 1]],   mouth: "flat" },
+  dizzy:     { eyes: ["chev", "dash"], brows: [[-4, 3, 3], [3, -4, 3]],    mouth: "squiggle", sweat: true },
 };
 const RMOUTH = {
   small: (g, x, y) => line(g, [[x - 9, y + 2], [x + 9, y + 2]], 6.5, FC),
@@ -2615,12 +2620,14 @@ const PROPS = {
 // ---------- the character ----------
 // o: { kid, top, pants, shoes, outfit, tie, shirt, trim, hat, hatCol, band, hair, hairStyle, glasses, beard, moustache, goatee, backpack, sash, print, patch, laurel }
 // opts: { pose: "stand"|"sit", expr, look, L, R, propL, propR, lean, headTilt, flip }
-// v17 shoe: slightly larger dark read at frame size; sole/toe/lace detail held
+// v20 shoe: bigger grounded read at frame size (was 16.5x8.2, read as
+// specks); ink outline + chunky sole + toe cap + laces, same type.
 const drawShoe = (g, x, y, s, weight, o) => { const c = o.shoes ?? FC, w = weight;
-  ell(g, x, y, 16.5 * w, 8.2 * w, c, 0);
-  line(g, qc([x - 15 * w, y + 4.8 * w], [x, y + 8.6 * w], [x + 16 * w, y + 3.8 * w]), 3 * w, "rgba(246,241,230,0.9)");
-  line(g, qc([x + s * 6 * w, y - 6 * w], [x + s * 11 * w, y - 2 * w], [x + s * 13 * w, y + 3 * w]), 2.2 * w, mulc(c === FC ? "#4a3a34" : c, 1.45));
-  for (let i = 0; i < 3; i++) line(g, [[x - s * (2 + i * 4) * w, y - 6.5 * w], [x - s * (0 + i * 4) * w, y - 3 * w]], 1.9 * w, "rgba(246,241,230,0.75)"); };
+  ell(g, x, y, 20 * w, 9.8 * w, c, 3.2 * w);
+  line(g, qc([x - 18 * w, y + 5.2 * w], [x, y + 10 * w], [x + 19 * w, y + 4.2 * w]), 4.2 * w, "rgba(246,241,230,0.95)");
+  line(g, qc([x + s * 7 * w, y - 7.5 * w], [x + s * 14 * w, y - 3 * w], [x + s * 16 * w, y + 3.5 * w]), 2.6 * w, mulc(c === FC ? "#4a3a34" : c, 1.5));
+  ell(g, x + s * 13 * w, y - 1 * w, 5.5 * w, 4 * w, mulc(c === FC ? "#4a3a34" : c, 1.35), 0);
+  for (let i = 0; i < 3; i++) line(g, [[x - s * (3 + i * 4.5) * w, y - 7.5 * w], [x - s * (0.5 + i * 4.5) * w, y - 3.5 * w]], 2.2 * w, "rgba(246,241,230,0.85)"); };
 const rickBody = (g, o, opts = {}) => {
   const { pose = "stand", expr = "neutral", look = 0, L = "hang", R = "hang", propL = null, propR = null, headTilt = 0, weight = 1 } = opts;
   const kid = !!o.kid, BW = kid ? 80 : 88, BH = kid ? 205 : 240, LL = kid ? 150 : 190;
@@ -2660,9 +2667,16 @@ const rickBody = (g, o, opts = {}) => {
     const [a, k, h] = armPts(s, pose0), pose = pname(pose0);
     limbStroke(g, qc(a, k, h, 10), limb, limb * 0.9);
     if (prop && PROPS[prop] && prop !== "pipe") PROPS[prop](g, h[0], h[1]);
-    ell(g, h[0], h[1], 8 * weight, 8 * weight, FC, 0);
-    if (pose === "point") line(g, [[h[0], h[1]], [h[0] + s * 16, h[1] - 3]], 4.5, FC);
-    if (pose === "thumb") line(g, [[h[0], h[1]], [h[0] + s * 3, h[1] - 16]], 4.5, FC);
+    // v20 hand: larger mitten read (was r8 speck) + finger ticks so the
+    // gesture reads at MS distance; still the ref's small dark hand.
+    ell(g, h[0], h[1], 10.5 * weight, 10.5 * weight, FC, 0);
+    if (pose === "point") { line(g, [[h[0], h[1]], [h[0] + s * 20, h[1] - 4]], 5.5, FC);
+      line(g, [[h[0] + s * 4, h[1] + 6], [h[0] + s * 11, h[1] + 10]], 4, FC); }
+    else if (pose === "thumb") { line(g, [[h[0], h[1]], [h[0] + s * 4, h[1] - 19]], 5.5, FC);
+      line(g, [[h[0] - s * 5, h[1] + 4], [h[0] - s * 11, h[1] + 9]], 4, FC); }
+    else if (pose === "up" || pose === "wave") {
+      for (const dx of [-7, 0, 7]) line(g, [[h[0] + dx * weight, h[1] - 6 * weight], [h[0] + dx * 1.25 * weight, h[1] - 15 * weight]], 4.2, FC); }
+    else { line(g, [[h[0] + s * 5, h[1] + 5], [h[0] + s * 11, h[1] + 10]], 4, FC); }
   };
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (!front.has(pname(p))) drawArm(s, p, pr); });
   // body pill
@@ -2729,6 +2743,10 @@ const pantsDetail = (g, b, o) => { const pc = o.pants ?? "#3b3f52", py = b.y1 - 
 OUTFIT.tee = (g, b, o) => { const c = o.top ?? "#46688c"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
   // subtle fabric pinstripes
   g.save(); g.globalAlpha = 0.055; for (let x = -80; x <= 80; x += 16) line(g, [[b.cx + x, b.y0 - 10], [b.cx + x * 1.08, b.y1 - 44]], 3, "#ffffff"); g.restore();
+  // v20 diamond micro-check (muted, pattern richness at MS)
+  g.save(); g.globalAlpha = 0.07; for (let i = -6; i <= 6; i++) {
+    line(g, [[b.cx + i * 26 - 70, b.y0 + 30], [b.cx + i * 26 + 70, b.y1 - 70]], 2, "#ffffff");
+    line(g, [[b.cx + i * 26 + 70, b.y0 + 30], [b.cx + i * 26 - 70, b.y1 - 70]], 2, mulc(c, 0.55)); } g.restore();
   foldLines(g, b, c, 44, b.h - 56);
   // collar ribbing (double band)
   P(g, [...qc([b.cx - 30, b.y0 - 8], [b.cx, b.y0 + 26], [b.cx + 30, b.y0 - 8]), ...qc([b.cx + 30, b.y0 - 8], [b.cx, b.y0 + 8], [b.cx - 30, b.y0 - 8])]); fillLine(g, mulc(c, 0.78), 3);
@@ -2761,6 +2779,10 @@ OUTFIT.vest = (g, b, o) => { const shirt = o.top ?? "#46617d", vest = "#c97a34";
     P(g, [[b.cx + s * 34, b.y0 + 52], [b.cx + s * 76, b.y0 + 52], [b.cx + s * 74, b.y0 + 72], [b.cx + s * 36, b.y0 + 72]]); fillLine(g, mulc(vest, 0.84), 3);
     btn(g, b.cx + s * 55, b.y0 + 62, "#d8dde0", 4); }
   foldLines(g, b, vest, 84, b.h - 30);
+  // v20 hi-vis mesh weave on the panels (muted diagonal cross-hatch)
+  g.save(); g.globalAlpha = 0.09; for (let i = -8; i <= 8; i++) {
+    line(g, [[b.cx + i * 22 - 60, b.y0], [b.cx + i * 22 + 60, b.y1]], 2, mulc(vest, 0.5));
+    line(g, [[b.cx + i * 22 + 60, b.y0], [b.cx + i * 22 - 60, b.y1]], 2, "#ffffff"); } g.restore();
   // reflective stripes + stitch
   for (const y of [b.y0 + 100, b.y0 + 140]) { g.fillStyle = "#dfe6e8"; g.fillRect(b.x0 - 20, y, b.w + 40, 12);
     line(g, [[b.x0 - 20, y], [b.x1 + 20, y]], 2); line(g, [[b.x0 - 20, y + 12], [b.x1 + 20, y + 12]], 2);
@@ -2773,9 +2795,11 @@ OUTFIT.vest = (g, b, o) => { const shirt = o.top ?? "#46617d", vest = "#c97a34";
     P(g, [[b.cx + s * 30, by + 4], [b.cx + s * 66, by + 4], [b.cx + s * 65, by + 18], [b.cx + s * 31, by + 18]]); fillLine(g, "#7d5636", 2.6);
     btn(g, b.cx + s * 48, by + 11, "#c9a24e", 3.6); } };
 OUTFIT.dress = (g, b, o) => { const c = o.top ?? "#7d4473"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
-  // subtle polka pattern
-  g.save(); g.globalAlpha = 0.16; for (let r = 0; r < 7; r++) for (let i = -3; i <= 3; i++)
-    ell(g, b.cx + i * 27 + (r % 2) * 13, b.y0 + 34 + r * 30, 4.6, 4.6, "#f6e8f0", 0); g.restore();
+  // v20 polka + tiny flower centres (pattern reads at MS, still muted)
+  g.save(); g.globalAlpha = 0.22; for (let r = 0; r < 7; r++) for (let i = -3; i <= 3; i++)
+    ell(g, b.cx + i * 27 + (r % 2) * 13, b.y0 + 34 + r * 30, 5, 5, "#f6e8f0", 0); g.restore();
+  g.save(); g.globalAlpha = 0.5; for (let r = 0; r < 7; r++) for (let i = -3; i <= 3; i++)
+    ell(g, b.cx + i * 27 + (r % 2) * 13, b.y0 + 34 + r * 30, 1.8, 1.8, "#e5c158", 0); g.restore();
   foldLines(g, b, c, 40, b.h - 26);
   // white collar, gold buttons
   for (const s of [-1, 1]) { P(g, [[b.cx, b.y0 + 8], [b.cx + s * 42, b.y0 - 8], [b.cx + s * 32, b.y0 + 28]]); fillLine(g, "#f6f1e6", 3);
@@ -2795,6 +2819,9 @@ OUTFIT.dress = (g, b, o) => { const c = o.top ?? "#7d4473"; g.fillStyle = c; g.f
   line(g, [[b.x0 - 20, b.y1 - 22], [b.x1 + 20, b.y1 - 22]], 2.6); stitch(g, [[b.x0 - 10, b.y1 - 27], [b.x1 + 10, b.y1 - 27]]); };
 OUTFIT.hoodie = (g, b, o) => { const c = o.top ?? "#35755a"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
   g.save(); g.globalAlpha = 0.045; for (let x = -72; x <= 72; x += 14) line(g, [[b.cx + x, b.y0 - 10], [b.cx + x * 1.08, b.y1]], 3, "#ffffff"); g.restore();
+  // v20 chevron stitch rows (knit pattern richness, muted)
+  g.save(); g.globalAlpha = 0.16; for (const yy of [64, 122]) for (let i = -3; i <= 3; i++)
+    line(g, [[b.cx + i * 26 - 11, b.y0 + yy], [b.cx + i * 26, b.y0 + yy + 9], [b.cx + i * 26 + 11, b.y0 + yy]], 2.4, "#f0ead8"); g.restore();
   foldLines(g, b, c, 48, b.h - 30);
   // hood roll + lining
   P(g, sup(b.cx, b.y0 + 2, 54, 22, 2, 2)); fillLine(g, mulc(c, 0.82), 3);

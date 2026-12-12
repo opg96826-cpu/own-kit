@@ -142,7 +142,7 @@ export const actorsAt = (f, T, sid) => {
         L: gest(f, 3, 'hang', 'wave'), R: gest(f, 10, 'hang', 'up') }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 14 ? 'smile' : f < 23 ? 'grin' : f < 34 ? 'wink' : f < 44 ? 'beam' : 'grin', look: 0.6, headTilt: -6,
         L: gest(f, 5, 'hang', 'wave'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 11 ? 'beam' : f < 20 ? 'laugh' : f < 31 ? 'smugsmile' : f < 41 ? 'beam' : 'wink', look: 0.5,
+      kid({ expr: f < 11 ? 'wow' : f < 20 ? 'laugh' : f < 31 ? 'proud' : f < 41 ? 'beam' : 'wink', look: 0.5,
         walk: f < 20 ? Math.round((f / 9) * 8) / 8 : undefined,
         L: gest(f, 2, 'hang', 'up', 18), R: gest(f, 9, 'up', 'hang', 18), squash: pop(f, 21, 0.12) },
         [lerp(-0.02, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
@@ -168,21 +168,21 @@ export const actorsAt = (f, T, sid) => {
         L: gest(f, 0, 'wave', 'hang', 14), R: gest(f, 7, 'hang', 'wave', 14) }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 123 ? 'grin' : f < 137 ? 'think' : f < 149 ? 'smugsmile' : f < 160 ? 'wink' : 'grin', look: 0.4,
         L: gest(f, 5, 'chin', 'cross'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 120 ? 'smile' : f < 134 ? 'sleepy' : f < 145 ? 'bored' : f < 156 ? 'shock' : 'laugh', look: 0.4,
+      kid({ expr: f < 120 ? 'smile' : f < 134 ? 'dizzy' : f < 145 ? 'bored' : f < 156 ? 'wow' : 'laugh', look: 0.4,
         L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 146, 0.12) },
         [-0.58, idle(f, 2), P.kid[2]]); // v18: kid further left in heat MS, eng at 0.78 — no occlusion from left cam
       break;
     }
     case 'diagram': break; // pure macro cutaway: thermometer fill fills frame
     case 'hero': { // winter shrink shock, staggered reactions
-      eng({ expr: f < 209 ? 'shock' : f < 222 ? 'nervous' : f < 235 ? 'smirk' : f < 247 ? 'deadpan' : 'bored',
+      eng({ expr: f < 209 ? 'wow' : f < 222 ? 'nervous' : f < 235 ? 'determined' : f < 247 ? 'deadpan' : 'proud',
         L: f < 222 ? gest(f, 3, 'hang', 'mouth') : 'hip', R: f < 222 ? gest(f, 10, 'hang', 'mouth') : gest(f, 0, 'point', 'up'),
         look: f < 222 ? 0 : 0.4, lean: leanAt(f, 1, 2), squash: pop(f, 202, 0.14) }, [P.eng[0], idle(f, 1), P.eng[2]]);
       ta({ expr: f < 211 ? 'shock' : f < 224 ? 'nervous' : f < 237 ? 'deadpan' : f < 249 ? 'sleepy' : 'deadpan', look: 0.3,
         L: gest(f, 3, 'mouth', 'hang'), R: gest(f, 10, 'hang', 'cross') }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 213 ? 'nervous' : f < 225 ? 'shock' : f < 238 ? 'stern' : f < 250 ? 'deadpan' : 'sleepy', look: 0.3,
         L: gest(f, 5, 'hang', 'cross'), R: gest(f, 12, 'cross', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 210 ? 'shock' : f < 223 ? 'panic' : f < 236 ? 'nervous' : f < 248 ? 'bored' : 'deadpan', look: 0.3,
+      kid({ expr: f < 210 ? 'wow' : f < 223 ? 'panic' : f < 236 ? 'dizzy' : f < 248 ? 'bored' : 'determined', look: 0.3,
         L: gest(f, 2, 'up', 'mouth', 20), R: gest(f, 9, 'mouth', 'up', 20), squash: pop(f, 211, 0.13) },
         [P.kid[0], bobY(f, 2, 0.05, 10), P.kid[2]]);
       break;
@@ -190,21 +190,21 @@ export const actorsAt = (f, T, sid) => {
     case 'cheer': { // ONE long shot, internal beats: deadpan -> stretch gag -> jump
       const stretch = (f >= 286 && f <= 294) ? q(-0.13 * Math.sin(Math.PI * (f - 286) / 8)) : 0;
       const jump = f >= 296;
-      eng({ expr: f < 267 ? 'deadpan' : f < 280 ? 'bored' : f < 295 ? 'strain' : f < 306 ? 'beam' : 'laugh',
+      eng({ expr: f < 267 ? 'deadpan' : f < 280 ? 'bored' : f < 295 ? 'determined' : f < 306 ? 'proud' : 'laugh',
         talk: f < 280 ? ((f % 6) < 3 ? 1 : 0) : 0,
         L: jump ? gest(f, 4, 'up', 'wave', 20) : gest(f, 4, 'hang', 'hip', 36),
         R: jump ? gest(f, 11, 'wave', 'up', 20) : gest(f, 6, 'hang', 'thumb', 36),
         look: 0.4, lean: leanAt(f, 1, 4), squash: stretch || pop(f, 296, 0.14) || pop(f, 308, 0.12) },
         [P.eng[0], jump ? bobY(f, 1, 0.085, 13) : idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 268 ? 'sleepy' : f < 281 ? 'deadpan' : f < 295 ? 'shock' : f < 306 ? 'laugh' : 'beam',
+      ta({ expr: f < 268 ? 'sleepy' : f < 281 ? 'deadpan' : f < 295 ? 'wow' : f < 306 ? 'laugh' : 'proud',
         L: gest(f, 3, 'wave', 'up', 20), R: gest(f, 10, 'hip', 'wave', 20), look: 0.5,
         squash: pop(f, 297, 0.12) || pop(f, 309, 0.12) },
         [P.ta[0], jump ? bobY(f, 0, 0.08, 13) : idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 269 ? 'deadpan' : f < 282 ? 'sleepy' : f < 295 ? 'grin' : f < 307 ? 'laugh' : 'wink',
+      tb({ expr: f < 269 ? 'deadpan' : f < 282 ? 'sleepy' : f < 295 ? 'proud' : f < 307 ? 'laugh' : 'wink',
         L: gest(f, 5, 'up', 'wave', 20), R: gest(f, 12, 'wave', 'up', 20), look: 0.5,
         squash: pop(f, 298, 0.12) || pop(f, 311, 0.13) },
         [P.tb[0], jump ? bobY(f, 5, 0.08, 13) : idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 266 ? 'bored' : f < 279 ? 'deadpan' : f < 294 ? 'shock' : f < 305 ? 'laugh' : 'beam',
+      kid({ expr: f < 266 ? 'bored' : f < 279 ? 'deadpan' : f < 294 ? 'wow' : f < 305 ? 'laugh' : 'proud',
         L: gest(f, 2, 'up', 'hang', 16), R: gest(f, 9, 'hang', 'up', 16), look: 0.5,
         squash: pop(f, 295, 0.15) || pop(f, 307, 0.13) },
         [P.kid[0], jump ? bobY(f, 2, 0.095, 11) : idle(f, 2), P.kid[2]]);
