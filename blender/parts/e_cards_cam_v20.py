@@ -61,15 +61,15 @@ def _stone20(name, dark, mid, light, scale, off):
     return m
 
 _STONE20 = [
-    _stone20('v20_stone_a', '#5d5042', '#8a7860', '#b3a184', 1.0, (0, 0, 0)),
-    _stone20('v20_stone_b', '#66584a', '#97836a', '#c0ae90', 1.35, (3.1, 1.7, 0.4)),
+    _stone20('v20_stone_a', '#5d5042', '#8a7860', '#a89478', 1.0, (0, 0, 0)),
+    _stone20('v20_stone_b', '#66584a', '#97836a', '#b3a184', 1.35, (3.1, 1.7, 0.4)),
     _stone20('v20_stone_c', '#574a3e', '#7d6c58', '#a89478', 0.8, (7.3, 2.9, 1.1)),
-    _stone20('v20_stone_d', '#6b5b4b', '#9c8870', '#c7b498', 1.6, (1.9, 5.2, 2.3)),
+    _stone20('v20_stone_d', '#6b5b4b', '#9c8870', '#b8a88e', 1.6, (1.9, 5.2, 2.3)),
     _stone20('v20_stone_e', '#60544a', '#8f7d68', '#b8a88e', 1.15, (5.7, 0.8, 4.1)),
     _stone20('v20_stone_f', '#53463c', '#776552', '#a08a6e', 0.65, (2.6, 8.4, 0.9)),
 ]
-_chip20 = mat_toon('#c9b797', 0.95)
-_crack20 = mat_toon('#3d332a', 0.95)
+_chip20 = mat_toon('#a89478', 0.95)
+_crack20 = mat_toon('#55463a', 0.95)
 _shadow20 = mat_fade('#241c14')
 set_alpha(_shadow20, 0.34)
 
@@ -117,14 +117,14 @@ for _i, _o in enumerate(list(S.objects)):
     _top = _ly + _dy * 0.5
     # chipped corner: pale worn wedge biting one top edge
     _sx = 1 if _i % 2 == 0 else -1
-    _box12('v20_curb_chip', (R20.uniform(0.07, 0.13), 0.03,
-                             R20.uniform(0.05, 0.09)), _chip20,
+    _box12('v20_curb_chip', (R20.uniform(0.05, 0.09), 0.022,
+                             R20.uniform(0.04, 0.07)), _chip20,
            (_lx + _sx * _dx * 0.4, _top - 0.004,
             _lz + R20.uniform(-0.3, 0.3) * _dz),
            (0, R20.uniform(0, 3.14), R20.uniform(-0.25, 0.25)))
     _bump20('curb_chip')
     # hairline crack across the top face
-    _box12('v20_curb_crack', (_dx * R20.uniform(0.45, 0.75), 0.006, 0.016),
+    _box12('v20_curb_crack', (_dx * R20.uniform(0.35, 0.6), 0.005, 0.009),
            _crack20, (_lx + R20.uniform(-0.1, 0.1) * _dx, _top + 0.002, _lz),
            (0, R20.uniform(-0.5, 0.5), 0))
     _bump20('curb_crack')
@@ -183,21 +183,21 @@ set_alpha(_grime20, 0.3)
 
 # Hanging sign boards above the tree line, offset off the facade so
 # hero (right board) and cheer (left board) cameras both read text.
-for _word, _bx, _board in (('CAFE', -3.0, '#24443e'),
-                           ('HOTEL', 6.2, '#6e2f28')):
+for _word, _bx, _board in (('CAFE', -3.4, '#24443e'),
+                           ('HOTEL', 6.4, '#6e2f28')):
     _bz = FRONT_Z + 0.62
     _box12('v20_hang_sign', (1.7, 0.46, 0.07), mat_toon(_board, 0.82),
-           (_bx, 3.72, _bz))
+           (_bx, 4.35, _bz))
     _box12('v20_hang_sign_trim', (1.7, 0.045, 0.09), _cream20,
-           (_bx, 3.96, _bz))
+           (_bx, 4.59, _bz))
     _box12('v20_hang_sign_trim2', (1.7, 0.045, 0.09), _cream20,
-           (_bx, 3.48, _bz))
+           (_bx, 4.11, _bz))
     for _sx in (-1, 1):
-        _beam12((_bx + _sx * 0.7, 4.12, FRONT_Z + 0.05),
-                (_bx + _sx * 0.7, 3.95, _bz), 0.03, _dark20,
+        _beam12((_bx + _sx * 0.7, 4.75, FRONT_Z + 0.05),
+                (_bx + _sx * 0.7, 4.58, _bz), 0.03, _dark20,
                 name='v20_sign_bracket')
         _cyl12('v20_sign_chain', 0.016, 0.016, 0.2, _dark20,
-               (_bx + _sx * 0.7, 4.02, _bz), seg=8)
+               (_bx + _sx * 0.7, 4.65, _bz), seg=8)
     try:
         _cu = bpy.data.curves.new('v20_sign_' + _word, 'FONT')
         _cu.body = _word
@@ -208,7 +208,7 @@ for _word, _bx, _board in (('CAFE', -3.0, '#24443e'),
         _cu.space_character = 1.3
         _so = bpy.data.objects.new('v20_sign_text', _cu)
         S.collection.objects.link(_so)
-        _so.location = (_bx, 3.72, _bz + 0.055)
+        _so.location = (_bx, 4.35, _bz + 0.055)
         _so.data.materials.append(_cream20)
     except Exception as _e:
         print('e20 WARN hang sign text failed:', _e)
@@ -265,9 +265,9 @@ def apply_shot_light(sid):
     try:
         if sid == 'cheer':
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.27
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.21
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.19, 1.0, 0.85, 1.0)
+                _CB10.inputs[8].default_value = (1.205, 1.0, 0.84, 1.0)
             fill.data.color = (1.0, 0.62, 0.37)
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 58.0
