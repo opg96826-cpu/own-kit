@@ -6074,26 +6074,26 @@ def apply_shot_light(sid):
     try:
         if sid == 'cheer':      # +0.273/0.619 -> warm cluster +0.20/0.47
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.36
-                _GRADE7['hs'].inputs['Value'].default_value = 1.06
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.38
+                _GRADE7['hs'].inputs['Value'].default_value = 1.07
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (0.972, 1.0, 1.028, 1.0)
-                _CB10.inputs[6].default_value = (0.99, 1.0, 1.01, 1.0)
+                _CB10.inputs[8].default_value = (0.995, 1.0, 1.0, 1.0)
+                _CB10.inputs[6].default_value = (0.997, 1.0, 1.003, 1.0)
                 _CB10.inputs[4].default_value = (1.005, 1.0, 0.995, 1.0)
-            fill.data.color = (1.0, 0.82, 0.62)
+            fill.data.color = (1.0, 0.80, 0.60)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 30.0
+                _BOUNCE10.data.energy = 32.0
         elif sid == 'hero':     # +0.233/0.523 -> ~+0.20/0.47, disc kept
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.45
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.47
                 _GRADE7['hs'].inputs['Value'].default_value = 1.05
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (0.982, 1.0, 1.012, 1.0)
+                _CB10.inputs[8].default_value = (0.992, 1.0, 1.002, 1.0)
                 _CB10.inputs[6].default_value = (0.996, 1.0, 1.004, 1.0)
                 _CB10.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)
-            fill.data.color = (1.0, 0.85, 0.68)
+            fill.data.color = (1.0, 0.83, 0.65)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 24.0
+                _BOUNCE10.data.energy = 26.0
         elif sid == 'heat':     # +0.199 already at cluster; sat/val settle
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.41
@@ -6103,7 +6103,7 @@ def apply_shot_light(sid):
                 _CB10.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)
         elif sid in ('hook', 'wide'):  # day warmth correct; lift/val settle
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Value'].default_value = 1.06
+                _GRADE7['hs'].inputs['Value'].default_value = 1.07
             if _CB10 is not None:
                 _CB10.inputs[4].default_value = (0.995, 1.0, 1.02, 1.0)
     except Exception as _e:
