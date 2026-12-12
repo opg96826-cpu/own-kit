@@ -26,10 +26,10 @@ def _bump19(cat, n=1):
 # v12 luminance mask still protects the sun disc; horizon band held.
 try:
     _grad12.inputs[1].default_value = hexc('#e8843a')   # warm horizon held
-    _grad12.inputs[2].default_value = hexc('#2c4a78')   # deep blue zenith
+    _grad12.inputs[2].default_value = hexc('#24406e')   # deep blue zenith
     _amt12.inputs['To Min'].default_value = 0.38
-    _amt12.inputs['To Max'].default_value = 0.78
-    _elev12.inputs['From Max'].default_value = 0.50    # blue reached sooner
+    _amt12.inputs['To Max'].default_value = 0.92
+    _elev12.inputs['From Max'].default_value = 0.42    # blue reached sooner
     _cramp12.color_ramp.elements[0].color = (0.62, 0.72, 0.95, 1)
     _cramp12.color_ramp.elements[1].color = (1.24, 1.08, 0.90, 1)
     _cnoise12.inputs['Scale'].default_value = 2.1
@@ -64,13 +64,14 @@ for _i, _o in enumerate(list(S.objects)):
     _n = _o.name
     if not _n.startswith(('v12_cobble_patch', 'v17_repair_slab',
                           'v12_tile_shard', 'v12_pebble',
-                          'v17_news_bundle', 'v12_curb_stone')):
+                          'v17_news_bundle', 'v12_curb_stone',
+                          'brick', 'v12_barrow_brick')):
         continue
     _loc = _o.matrix_world.translation
     # varied stained tones on every block (was near-uniform cream)
     if _n.startswith('v17_news_bundle'):
         _set_mat12(_o, _paper19[_i % len(_paper19)])
-    elif _i % 3 != 2:
+    elif _n.startswith('v12_curb_stone') or _i % 3 != 2:
         _set_mat12(_o, _stain19[_i % len(_stain19)])
     # stronger bevel = worn, not machined, edges
     for _mod in _o.modifiers:
@@ -79,7 +80,7 @@ for _i, _o in enumerate(list(S.objects)):
     # sink slightly into the plaza so blocks sit, not float
     _o.location.y *= 0.9
     _dx, _dy, _dz = _o.dimensions
-    if _dx > 0.42 and _dz > 0.22 and _i % 2 == 0:
+    if _dx > 0.18 and _dz > 0.1 and _i % 2 == 0:
         # chipped corner: small dark wedge biting one top edge
         _sx = 1 if _i % 2 == 0 else -1
         _box12('v19_chip', (R19.uniform(0.05, 0.1), 0.025,
@@ -263,7 +264,7 @@ for _i, (_bx, _bw, _bh) in enumerate(zip(b_xs, b_ws, b_hs)):
     try:
         _cu = bpy.data.curves.new('v19_sign_' + _sign19[_i], 'FONT')
         _cu.body = _sign19[_i]
-        _cu.size = 0.34
+        _cu.size = 0.4
         _cu.align_x = 'CENTER'
         _cu.align_y = 'CENTER'
         _cu.extrude = 0.012
@@ -288,9 +289,9 @@ def apply_shot_light(sid):
     try:
         if sid == 'cheer':
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.40
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.37
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.13, 1.0, 0.895, 1.0)
+                _CB10.inputs[8].default_value = (1.16, 1.0, 0.87, 1.0)
             fill.data.color = (1.0, 0.63, 0.38)
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 56.0
