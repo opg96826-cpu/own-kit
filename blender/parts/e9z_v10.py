@@ -27,8 +27,8 @@
 
 # ================= 1. KIARA HILL: stronger right-side horizon haze ==========
 try:
-    _thr6.inputs[1].default_value = 0.90    # right-side slope (was 0.55)
-    _thr6.inputs[2].default_value = 0.30    # base elevation thr (was 0.23)
+    _thr6.inputs[1].default_value = 1.30    # right-side slope (was 0.55)
+    _thr6.inputs[2].default_value = 0.34    # base elevation thr (was 0.23)
     _hmap6.inputs['From Max'].default_value = 0.38   # sky colour sooner
     _hmix6.inputs[1].default_value = hexc('#e89a4e')  # warm horizon
     _hmix6.inputs[2].default_value = hexc('#d7e2e8')  # pale upper haze
@@ -147,6 +147,11 @@ try:
     _mnt10.links.new(_MIST10.outputs[0], _mout10.inputs['Volume'])
     _mist_obj = obj('v10_mist_box', g_box(110, 42, 110), _mm10,
                     (0, 12, -8), parent=ST, ink=0, shadow=False)
+    try:
+        S.eevee.volumetric_tile_size = '8'
+        S.eevee.volumetric_samples = 16
+    except Exception:
+        pass
     print('e10: finite mist box armed (density per shot)')
 except Exception as _e:
     print('e10 WARN mist box failed:', _e)
@@ -202,17 +207,17 @@ def apply_shot_light(sid):
     _orig10_apply(sid)
     try:
         if sid in ('hero', 'cheer'):
-            S.view_settings.exposure = 0.52 if sid == 'hero' else 0.98
+            S.view_settings.exposure = 0.50 if sid == 'hero' else 0.96
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.50
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.10, 1.0, 0.87, 1.0)
+                _CB10.inputs[8].default_value = (1.07, 1.0, 0.90, 1.0)
                 _CB10.inputs[6].default_value = (1.025, 1.0, 0.975, 1.0)
             fill.data.color = (1.0, 0.76, 0.54)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 500.0
+                _BOUNCE10.data.energy = 250.0
             if _MIST10 is not None:
-                _MIST10.inputs['Density'].default_value = 0.005
+                _MIST10.inputs['Density'].default_value = 0.0012
         else:
             S.view_settings.exposure = 0.34
             if 'hs' in _GRADE7:
@@ -223,7 +228,7 @@ def apply_shot_light(sid):
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 0.0
             if _MIST10 is not None:
-                _MIST10.inputs['Density'].default_value = 0.002
+                _MIST10.inputs['Density'].default_value = 0.0006
     except Exception as _e:
         print('e10 WARN per-shot grade failed:', _e)
 print('e10 DONE: facade warm + hill haze + mist + contact shadow + bloom retry')
