@@ -22,27 +22,27 @@ def apply_shot_light(sid):
     _orig14_apply(sid)
     try:
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value += 0.02
-            _GRADE7['hs'].inputs['Value'].default_value -= 0.03
+            _GRADE7['hs'].inputs['Saturation'].default_value += 0.0
+            _GRADE7['hs'].inputs['Value'].default_value -= 0.05
         if _CB10 is not None:
             if sid in ('hook', 'wide'):          # day -> warmth ~+0.06
                 _CB10.inputs[8].default_value = (0.965, 1.0, 1.035, 1.0)   # gain cool
                 _CB10.inputs[6].default_value = (0.98, 1.0, 1.02, 1.0)   # gamma cool
                 _CB10.inputs[4].default_value = (0.99, 1.0, 1.04, 1.0)  # slate lift
             elif sid == 'heat':                  # golden -> warmth ~+0.15
-                _CB10.inputs[8].default_value = (0.985, 1.0, 1.02, 1.0)
+                _CB10.inputs[8].default_value = (0.97, 1.0, 1.04, 1.0)
                 _CB10.inputs[6].default_value = (0.99, 1.0, 1.01, 1.0)
                 _CB10.inputs[4].default_value = (1.02, 1.0, 1.02, 1.0)
             elif sid == 'hero':                  # sunset -> warmth ~+0.20
-                _CB10.inputs[8].default_value = (1.0, 1.0, 0.97, 1.0)   # gain warm
+                _CB10.inputs[8].default_value = (0.99, 1.0, 0.99, 1.0)   # gain warm
                 _CB10.inputs[6].default_value = (1.01, 1.0, 0.99, 1.0)   # gamma warm
                 _CB10.inputs[4].default_value = (1.02, 1.0, 0.98, 1.0)   # warm lift
                 fill.data.color = (1.0, 0.82, 0.62)
                 if _BOUNCE10 is not None:
                     _BOUNCE10.data.energy = 26.0
             elif sid == 'cheer':                 # sunset -> warmth ~+0.20 (was +0.054)
-                _CB10.inputs[8].default_value = (1.015, 1.0, 0.955, 1.0)
-                _CB10.inputs[6].default_value = (1.015, 1.0, 0.985, 1.0)
+                _CB10.inputs[8].default_value = (1.0, 1.0, 0.98, 1.0)
+                _CB10.inputs[6].default_value = (1.005, 1.0, 0.995, 1.0)
                 _CB10.inputs[4].default_value = (1.03, 1.0, 0.97, 1.0)
                 fill.data.color = (1.0, 0.78, 0.56)
                 if _BOUNCE10 is not None:
