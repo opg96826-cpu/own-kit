@@ -401,3 +401,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v13 (Dec 12, 2026)
 - No new assets (279 files unchanged). Character/camera/pacing round: web/story.js 9 shots (payoff MCU split from cheer), stepped noodle-arm gesture arcs, expression swaps <=0.8s (17/19 presets), squash/stretch pops, kid walk-in, kinetic macro zooms, group framing inside MS edges; web/toon.js lean support; blender/parts/e_cards_cam_v13.py card emission +9.5% (face luminance) and HS sat +0.03/value +0.01. Cards re-exported: 652 (was 128), data/frames.json regenerated. Timeline audit: scripts/audit_v13.mjs.
+
+## v14 (Dec 12, 2026)
+- No new assets (279 files unchanged). 50K measured corrections round (REFERENCE-50K-SPEC.md, 58,072 frames): web/story.js 6 shots (ASL 1.75s), push-only camera (no lateral truck), widened establishing framing, group spread; blender/parts/e_cards_cam_v14.py per-segment warmth (day ~+0.06, sunset ~+0.20), saturation nudge, lifted slate/warm shadow floor; caption hold 0.28s. Cards re-exported: 848, data/frames.json regenerated.
