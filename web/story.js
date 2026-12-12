@@ -122,9 +122,10 @@ const leanAt = (f, seed, amp = 2) => Math.round(Math.sin((f + seed) * 0.21) * am
 const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#dd9a3e', top: '#4a627a', pants: '#3b3f52', shoes: '#3a2a20' };
 const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#a83c36', top: '#46688c', pants: '#3d4258', shoes: '#4a3426' };
 const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#7d4473', shoes: '#5a2e3a' };
-const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#ddd6c6' };
-// group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
-const P = { eng: [0.55, GROUND, 2.55], ta: [-1.05, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.05, GROUND, 4.25] };
+const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#b65a42' };
+// v17 group spread: a touch more separation so faces/bodies do not merge,
+// while staying inside MS edges: ta | kid(front) | eng | tb
+const P = { eng: [0.58, GROUND, 2.55], ta: [-1.16, GROUND, 3.05], tb: [1.42, GROUND, 3.05], kid: [0.02, GROUND, 4.25] };
 export const actorsAt = (f, T, sid) => {
   const S = shotById(sid, f), out = [];
   const eng = (o, pos = P.eng) => out.push(R(T, 'eng', ENGINEER, { seed: 3, blink: blinkAt(f, 3), ...o }, pos));

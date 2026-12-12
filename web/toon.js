@@ -2615,10 +2615,10 @@ const PROPS = {
 // ---------- the character ----------
 // o: { kid, top, pants, shoes, outfit, tie, shirt, trim, hat, hatCol, band, hair, hairStyle, glasses, beard, moustache, goatee, backpack, sash, print, patch, laurel }
 // opts: { pose: "stand"|"sit", expr, look, L, R, propL, propR, lean, headTilt, flip }
-// v16 shoe: sole line, toe cap, heel notch, lace ticks (sneaker stripe if pale)
+// v17 shoe: slightly larger dark read at frame size; sole/toe/lace detail held
 const drawShoe = (g, x, y, s, weight, o) => { const c = o.shoes ?? FC, w = weight;
-  ell(g, x, y, 15 * w, 7.5 * w, c, 0);
-  line(g, qc([x - 14 * w, y + 4.5 * w], [x, y + 8 * w], [x + 15 * w, y + 3.5 * w]), 2.6 * w, "rgba(246,241,230,0.85)");
+  ell(g, x, y, 16.5 * w, 8.2 * w, c, 0);
+  line(g, qc([x - 15 * w, y + 4.8 * w], [x, y + 8.6 * w], [x + 16 * w, y + 3.8 * w]), 3 * w, "rgba(246,241,230,0.9)");
   line(g, qc([x + s * 6 * w, y - 6 * w], [x + s * 11 * w, y - 2 * w], [x + s * 13 * w, y + 3 * w]), 2.2 * w, mulc(c === FC ? "#4a3a34" : c, 1.45));
   for (let i = 0; i < 3; i++) line(g, [[x - s * (2 + i * 4) * w, y - 6.5 * w], [x - s * (0 + i * 4) * w, y - 3 * w]], 1.9 * w, "rgba(246,241,230,0.75)"); };
 const rickBody = (g, o, opts = {}) => {
@@ -2660,7 +2660,7 @@ const rickBody = (g, o, opts = {}) => {
     const [a, k, h] = armPts(s, pose0), pose = pname(pose0);
     limbStroke(g, qc(a, k, h, 10), limb, limb * 0.9);
     if (prop && PROPS[prop] && prop !== "pipe") PROPS[prop](g, h[0], h[1]);
-    ell(g, h[0], h[1], 7 * weight, 7 * weight, FC, 0);
+    ell(g, h[0], h[1], 8 * weight, 8 * weight, FC, 0);
     if (pose === "point") line(g, [[h[0], h[1]], [h[0] + s * 16, h[1] - 3]], 4.5, FC);
     if (pose === "thumb") line(g, [[h[0], h[1]], [h[0] + s * 3, h[1] - 16]], 4.5, FC);
   };
