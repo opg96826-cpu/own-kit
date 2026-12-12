@@ -414,3 +414,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v17 (Dec 13, 2026)
 - No new assets (279 files unchanged). Grade-to-cluster + world/character polish round: blender/parts/e_cards_cam_v17.py (hook cooling toward bright-day warmth ~+0.06, hero/cheer warmth/saturation nudge toward warm cluster ~+0.20 without mustard, richer sunset sky gradient/cloud bands with sun-disc protection, scatter de-toy/muting, A-frame sign/newspaper bundles/watering can/terracotta pots/repair slabs at frame edges, card saturation 0.80 -> 0.83); web/toon.js slightly larger hands/shoes; web/story.js visible kid shoe colour + wider group separation. Cards re-exported: 848, data/frames.json regenerated.
+
+## v18 (Dec 13, 2026)
+- No new assets (279 files unchanged). World-ceiling push round: blender/parts/e_cards_cam_v18.py (deeper sunset zenith + warm horizon band + stronger cloud contrast with sun-disc protection, scatter bevel modifiers + rotation/scale jitter + wear tints + contact-shadow discs, facade window mullions/curtains/sills + grime streaks/wash + fascia sign boards + awning fold ribs, cheer warmth nudge toward warm cluster ~+0.20); web/story.js group spread widened (kid right, eng/tb out, heat kid further left) for face occlusion; data/frames.json actor x patched to match (cards unchanged, 848).

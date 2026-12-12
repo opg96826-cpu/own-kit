@@ -125,7 +125,7 @@ const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#7d4473', shoes: '#5a2
 const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#b65a42' };
 // v17 group spread: a touch more separation so faces/bodies do not merge,
 // while staying inside MS edges: ta | kid(front) | eng | tb
-const P = { eng: [0.58, GROUND, 2.55], ta: [-1.16, GROUND, 3.05], tb: [1.42, GROUND, 3.05], kid: [0.02, GROUND, 4.25] };
+const P = { eng: [0.78, GROUND, 2.55], ta: [-1.24, GROUND, 3.05], tb: [1.6, GROUND, 3.05], kid: [0.2, GROUND, 4.25] }; // v18 spread: kid right + eng/tb out, ta slight out — faces clear of kid in hook/heat
 export const actorsAt = (f, T, sid) => {
   const S = shotById(sid, f), out = [];
   const eng = (o, pos = P.eng) => out.push(R(T, 'eng', ENGINEER, { seed: 3, blink: blinkAt(f, 3), ...o }, pos));
@@ -145,7 +145,7 @@ export const actorsAt = (f, T, sid) => {
       kid({ expr: f < 11 ? 'beam' : f < 20 ? 'laugh' : f < 31 ? 'smugsmile' : f < 41 ? 'beam' : 'wink', look: 0.5,
         walk: f < 20 ? Math.round((f / 9) * 8) / 8 : undefined,
         L: gest(f, 2, 'hang', 'up', 18), R: gest(f, 9, 'up', 'hang', 18), squash: pop(f, 21, 0.12) },
-        [lerp(-0.3, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
+        [lerp(-0.02, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
       break;
     }
     case 'aerial': {
@@ -163,14 +163,14 @@ export const actorsAt = (f, T, sid) => {
     case 'heat': { // gag stack: ta fans herself, kid gets bored, eng strains
       eng({ expr: f < 119 ? 'think' : f < 133 ? 'strain' : f < 144 ? 'stern' : f < 155 ? 'grin' : 'smirk',
         L: gest(f, 4, 'hold', 'chin'), R: 'holdUp', propR: 'thermo', look: 0.3, squash: pop(f, 133, 0.13) || pop(f, 156, 0.12) },
-        [0.58, idle(f, 1), 2.6]);
+        [0.78, idle(f, 1), 2.6]);
       ta({ expr: f < 121 ? 'nervous' : f < 135 ? 'shock' : f < 147 ? 'laugh' : f < 158 ? 'grin' : 'beam', look: 0.5,
         L: gest(f, 0, 'wave', 'hang', 14), R: gest(f, 7, 'hang', 'wave', 14) }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 123 ? 'grin' : f < 137 ? 'think' : f < 149 ? 'smugsmile' : f < 160 ? 'wink' : 'grin', look: 0.4,
         L: gest(f, 5, 'chin', 'cross'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
       kid({ expr: f < 120 ? 'smile' : f < 134 ? 'sleepy' : f < 145 ? 'bored' : f < 156 ? 'shock' : 'laugh', look: 0.4,
         L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 146, 0.12) },
-        [-0.34, idle(f, 2), P.kid[2]]); // v15: kid left in heat MS so eng (0.58,2.6) is not occluded behind kid from left cam
+        [-0.58, idle(f, 2), P.kid[2]]); // v18: kid further left in heat MS, eng at 0.78 — no occlusion from left cam
       break;
     }
     case 'diagram': break; // pure macro cutaway: thermometer fill fills frame
