@@ -404,3 +404,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v14 (Dec 12, 2026)
 - No new assets (279 files unchanged). 50K measured corrections round (REFERENCE-50K-SPEC.md, 58,072 frames): web/story.js 6 shots (ASL 1.75s), push-only camera (no lateral truck), widened establishing framing, group spread; blender/parts/e_cards_cam_v14.py per-segment warmth (day ~+0.06, sunset ~+0.20), saturation nudge, lifted slate/warm shadow floor; caption hold 0.28s. Cards re-exported: 848, data/frames.json regenerated.
+
+## v15 (Dec 12, 2026)
+- No new assets (279 files unchanged). Sunset grade trim + world detail round: blender/parts/e_cards_cam_v15.py (cheer/hero warmth+sat trimmed to 50K warm cluster, shadow-floor lift settled, v12 scatter de-toyed, plaza stains/cracks/damp/leaf drifts, foreground prop variety); web/story.js kid shifted left in heat MS (eng occlusion fix). Cards re-exported: 848, data/frames.json regenerated.

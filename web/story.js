@@ -167,7 +167,7 @@ export const actorsAt = (f, T, sid) => {
         L: gest(f, 5, 'chin', 'cross'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
       kid({ expr: f < 120 ? 'smile' : f < 134 ? 'sleepy' : f < 145 ? 'bored' : f < 156 ? 'shock' : 'laugh', look: 0.4,
         L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 146, 0.12) },
-        [P.kid[0], idle(f, 2), P.kid[2]]);
+        [-0.34, idle(f, 2), P.kid[2]]); // v15: kid left in heat MS so eng (0.58,2.6) is not occluded behind kid from left cam
       break;
     }
     case 'diagram': break; // pure macro cutaway: thermometer fill fills frame
