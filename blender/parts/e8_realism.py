@@ -476,7 +476,7 @@ try:
         if _node.bl_idname == 'CompositorNodeColorBalance':
             _node.inputs[4].default_value = (0.99, 1.0, 1.015, 1.0)   # Lift slate-shadow (spec #1E283B)
             _node.inputs[6].default_value = (1.002, 1.0, 0.998, 1.0)  # Gamma mid
-            _node.inputs[8].default_value = (1.01, 1.0, 0.985, 1.0)   # Gain warm
+            _node.inputs[8].default_value = (1.025, 1.0, 0.96, 1.0)   # Gain warm
         if _node.bl_idname == 'CompositorNodeHueSat':
             _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
@@ -488,13 +488,13 @@ def apply_shot_light(sid):
     """e7 rig + v8 value/sat lift (warmth traded toward REF)."""
     _orig8_apply(sid)
     if sid in ('hero', 'cheer'):
-        S.view_settings.exposure = 0.44 if sid == 'hero' else 0.92
+        S.view_settings.exposure = 0.48 if sid == 'hero' else 0.96
+        if 'hs' in _GRADE7:
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.40
+    else:
+        S.view_settings.exposure = 0.32
         if 'hs' in _GRADE7:
             _GRADE7['hs'].inputs['Saturation'].default_value = 1.36
-    else:
-        S.view_settings.exposure = 0.28
-        if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.32
 print('e8: exposure hero 0.34 / cheer 0.80 / day 0.20, HS sat 1.20/1.18 armed')
 
 # ================= 4. SPEC (Gemini Ricks Clips spec, Dec 12): applied now ======
@@ -512,6 +512,7 @@ for _look in ('Medium High Contrast', 'AgX - Medium High Contrast',
     except Exception:
         continue
 try:
+    raise RuntimeError('bloom disabled v8.7: FogGlow smears at spec values, proof3/4 viewed')
     _cb_node = None; _out_node = None
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
