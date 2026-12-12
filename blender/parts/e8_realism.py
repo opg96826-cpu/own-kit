@@ -153,6 +153,9 @@ def _wall8(name, tint, slug, emit_s, seed):
         last_n = bp.outputs['Normal']
     if last_n is not None:
         nt.links.new(last_n, b.inputs['Normal'])
+    rgh = _tex8(nt, slug, 'rough', mp.outputs[0], srgb=False)
+    if rgh is not None:
+        nt.links.new(rgh.outputs['Color'], b.inputs['Roughness'])
     b.inputs['Emission Color'].default_value = hexc(tint)
     b.inputs['Emission Strength'].default_value = emit_s
     return m
@@ -200,6 +203,9 @@ def _roof8(name, tint, slug, seed):
         nm.inputs['Strength'].default_value = 0.8
         nt.links.new(nor.outputs['Color'], nm.inputs['Color'])
         nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+    rgh = _tex8(nt, slug, 'rough', mp.outputs[0], srgb=False)
+    if rgh is not None:
+        nt.links.new(rgh.outputs['Color'], b.inputs['Roughness'])
     b.inputs['Emission Color'].default_value = hexc(tint)
     b.inputs['Emission Strength'].default_value = 0.10
     return m
@@ -468,7 +474,7 @@ print('e8: warm emission lift on', len(_fac_mats), 'facade wall mats + mansards'
 try:
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
-            _node.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)      # Lift neutral
+            _node.inputs[4].default_value = (0.99, 1.0, 1.015, 1.0)   # Lift slate-shadow (spec #1E283B)
             _node.inputs[6].default_value = (1.002, 1.0, 0.998, 1.0)  # Gamma mid
             _node.inputs[8].default_value = (1.005, 1.0, 0.992, 1.0)  # Gain mid
         if _node.bl_idname == 'CompositorNodeHueSat':
@@ -490,6 +496,57 @@ def apply_shot_light(sid):
         if 'hs' in _GRADE7:
             _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
 print('e8: exposure hero 0.34 / cheer 0.80 / day 0.20, HS sat 1.20/1.18 armed')
+
+# ================= 4. SPEC (Gemini Ricks Clips spec, Dec 12): applied now ======
+# AgX + Medium High Contrast look (was AgX/None), bloom Fog Glow on emissives
+# (threshold 1.2, mix 0.2), sun shadow softness 2.6 deg. Warm/cool split:
+# golden sun + warm fill kept (cool fill was v6 cold root cause; zenith sky
+# supplies the cool side) - conflict noted in COMPARE. Mist 15-25m: existing
+# horizon haze + far-row emission already aerial-fogs the skyline.
+for _look in ('Medium High Contrast', 'AgX - Medium High Contrast',
+              'Medium Contrast'):
+    try:
+        S.view_settings.look = _look
+        print('e8 spec: AgX look =', _look)
+        break
+    except Exception:
+        continue
+try:
+    _cb_node = None; _out_node = None
+    for _node in _ng7.nodes:
+        if _node.bl_idname == 'CompositorNodeColorBalance':
+            _cb_node = _node
+        if _node.bl_idname == 'NodeGroupOutput':
+            _out_node = _node
+    _gl = _ng7.nodes.new('CompositorNodeGlare')
+    for _attr, _val in (('glare_type', 'FOG_GLOW'), ('threshold', 1.2),
+                        ('mix', 0.2), ('size', 7)):
+        try:
+            setattr(_gl, _attr, _val)
+        except Exception:
+            pass
+    for _inp, _val in (('Threshold', 1.2), ('Mix', 0.2)):
+        if _inp in _gl.inputs:
+            try:
+                _gl.inputs[_inp].default_value = _val
+            except Exception:
+                pass
+    for _ln in list(_out_node.inputs[0].links):
+        _ng7.links.remove(_ln)
+    _ng7.links.new(_cb_node.outputs['Image'], _gl.inputs[0])
+    _ng7.links.new(_gl.outputs[0], _out_node.inputs[0])
+    print('e8 spec: compositor Fog Glow bloom armed (thresh 1.2 mix 0.2)')
+except Exception as _e:
+    print('e8 WARN bloom failed (grade direct):', _e)
+    try:
+        _ng7.links.new(_cb_node.outputs['Image'], _out_node.inputs[0])
+    except Exception:
+        pass
+try:
+    sun.data.angle = 0.045   # 2.6 deg shadow softness (spec day 2-3 deg)
+    print('e8 spec: sun angle 2.6 deg')
+except Exception as _e:
+    print('e8 WARN sun angle failed:', _e)
 
 # ================= TOTALS ==========================================================
 _tot8_objs = 0
