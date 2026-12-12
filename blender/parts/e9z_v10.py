@@ -28,13 +28,23 @@
 # ================= 1. KIARA HILL: stronger right-side horizon haze ==========
 try:
     _thr6.inputs[1].default_value = 1.30    # right-side slope (was 0.55)
-    _thr6.inputs[2].default_value = 0.34    # base elevation thr (was 0.23)
+    _thr6.inputs[2].default_value = 0.38    # base elevation thr (was 0.23)
     _hmap6.inputs['From Max'].default_value = 0.38   # sky colour sooner
     _hmix6.inputs[1].default_value = hexc('#e89a4e')  # warm horizon
     _hmix6.inputs[2].default_value = hexc('#d7e2e8')  # pale upper haze
     print('e10: horizon haze strengthened (thr 0.30+0.90r, hill suppressed)')
 except Exception as _e:
     print('e10 WARN haze strengthen failed:', _e)
+
+# Tall far-row blocks on the right occlude the kiara hill physically
+# (haze alone left a silhouette above hero rooftops in proof3).
+try:
+    _sky_block8(24, -56, 20, 27, 0, 0.14, 901)
+    _sky_block8(44, -58, 22, 30, 0, 0.14, 902)
+    _sky_block8(6, -57, 18, 24, 0, 0.14, 903)
+    print('e10: 3 tall far skyline blocks added (hill occlusion)')
+except Exception as _e:
+    print('e10 WARN hill occlusion blocks failed:', _e)
 
 # ================= 2. FACADE ROW: warm stone, desaturated teal trim =========
 try:
@@ -211,13 +221,13 @@ def apply_shot_light(sid):
             if 'hs' in _GRADE7:
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.50
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.07, 1.0, 0.90, 1.0)
+                _CB10.inputs[8].default_value = (1.05, 1.0, 0.92, 1.0)
                 _CB10.inputs[6].default_value = (1.025, 1.0, 0.975, 1.0)
             fill.data.color = (1.0, 0.76, 0.54)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 250.0
+                _BOUNCE10.data.energy = 40.0
             if _MIST10 is not None:
-                _MIST10.inputs['Density'].default_value = 0.0012
+                _MIST10.inputs['Density'].default_value = 0.0007
         else:
             S.view_settings.exposure = 0.34
             if 'hs' in _GRADE7:
