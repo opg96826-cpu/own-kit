@@ -159,13 +159,13 @@ _map6.inputs['To Max'].default_value = 1.0
 _WNT.links.new(_neg6.outputs[0], _map6.inputs['Value'])
 _right6 = _WNT.nodes.new('ShaderNodeMapRange')
 _right6.interpolation_type = 'SMOOTHSTEP'
-_right6.inputs['From Min'].default_value = 0.3
-_right6.inputs['From Max'].default_value = -0.2
+_right6.inputs['From Min'].default_value = 0.15
+_right6.inputs['From Max'].default_value = -0.1
 _right6.inputs['To Min'].default_value = 0.0
 _right6.inputs['To Max'].default_value = 1.0
 _WNT.links.new(_sep6.outputs['X'], _right6.inputs['Value'])
 _thr6 = _WNT.nodes.new('ShaderNodeMath'); _thr6.operation = 'MULTIPLY_ADD'
-_thr6.inputs[1].default_value = 0.22
+_thr6.inputs[1].default_value = 0.55
 _thr6.inputs[2].default_value = 0.23
 _WNT.links.new(_right6.outputs['Result'], _thr6.inputs[0])
 _WNT.links.new(_thr6.outputs[0], _map6.inputs['From Max'])
@@ -173,7 +173,7 @@ _WNT.links.new(_thr6.outputs[0], _map6.inputs['From Max'])
 _hmap6 = _WNT.nodes.new('ShaderNodeMapRange')
 _hmap6.interpolation_type = 'SMOOTHSTEP'
 _hmap6.inputs['From Min'].default_value = -0.05
-_hmap6.inputs['From Max'].default_value = 0.22
+_hmap6.inputs['From Max'].default_value = 0.5
 _hmap6.inputs['To Min'].default_value = 0.0
 _hmap6.inputs['To Max'].default_value = 1.0
 _WNT.links.new(_neg6.outputs[0], _hmap6.inputs['Value'])
