@@ -4257,9 +4257,9 @@ print('e8: warm emission lift on', len(_fac_mats), 'facade wall mats + mansards'
 try:
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
-            _node.inputs[4].default_value = (0.995, 1.0, 1.005, 1.0)  # Lift cool-trim
-            _node.inputs[6].default_value = (1.0, 1.0, 1.005, 1.0)    # Gamma cool-trim
-            _node.inputs[8].default_value = (0.995, 1.0, 1.01, 1.0)   # Gain cool-trim
+            _node.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)      # Lift neutral
+            _node.inputs[6].default_value = (1.002, 1.0, 0.998, 1.0)  # Gamma mid
+            _node.inputs[8].default_value = (1.005, 1.0, 0.992, 1.0)  # Gain mid
         if _node.bl_idname == 'CompositorNodeHueSat':
             _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
@@ -4273,11 +4273,11 @@ def apply_shot_light(sid):
     if sid in ('hero', 'cheer'):
         S.view_settings.exposure = 0.44 if sid == 'hero' else 0.92
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.32
     else:
         S.view_settings.exposure = 0.28
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.24
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
 print('e8: exposure hero 0.34 / cheer 0.80 / day 0.20, HS sat 1.20/1.18 armed')
 
 # ================= TOTALS ==========================================================
