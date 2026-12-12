@@ -10,6 +10,8 @@
 #  3. SHADOW FLOOR LIFTED: measured p10 luminance median 0.19, never
 #     crushed (Gemini 8-12% too dark). Colour-balance lift raised, slate
 #     tint in day, warm tint at sunset (bottom-top warmth split +0.056).
+# Proof 48989227358 overshot (day -0.04/-0.10, hero +0.34, cheer +0.46,
+# sat 0.541): values below are the dialled-back v14.1 grade.
 # Pacing/camera/framing corrections live in web/story.js (6 shots, push-only).
 # No new assets. World/bloom/mist/AgX Medium High Contrast untouched.
 
@@ -20,31 +22,31 @@ def apply_shot_light(sid):
     _orig14_apply(sid)
     try:
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value += 0.05
-            _GRADE7['hs'].inputs['Value'].default_value -= 0.01
+            _GRADE7['hs'].inputs['Saturation'].default_value += 0.02
+            _GRADE7['hs'].inputs['Value'].default_value -= 0.03
         if _CB10 is not None:
             if sid in ('hook', 'wide'):          # day -> warmth ~+0.06
-                _CB10.inputs[8].default_value = (0.92, 1.0, 1.08, 1.0)   # gain cool
-                _CB10.inputs[6].default_value = (0.96, 1.0, 1.04, 1.0)   # gamma cool
-                _CB10.inputs[4].default_value = (0.97, 0.99, 1.09, 1.0)  # slate lift
+                _CB10.inputs[8].default_value = (0.965, 1.0, 1.035, 1.0)   # gain cool
+                _CB10.inputs[6].default_value = (0.98, 1.0, 1.02, 1.0)   # gamma cool
+                _CB10.inputs[4].default_value = (0.99, 1.0, 1.04, 1.0)  # slate lift
             elif sid == 'heat':                  # golden -> warmth ~+0.15
-                _CB10.inputs[8].default_value = (0.99, 1.0, 1.015, 1.0)
+                _CB10.inputs[8].default_value = (0.985, 1.0, 1.02, 1.0)
                 _CB10.inputs[6].default_value = (0.99, 1.0, 1.01, 1.0)
                 _CB10.inputs[4].default_value = (1.02, 1.0, 1.02, 1.0)
             elif sid == 'hero':                  # sunset -> warmth ~+0.20
-                _CB10.inputs[8].default_value = (1.04, 1.0, 0.92, 1.0)   # gain warm
-                _CB10.inputs[6].default_value = (1.03, 1.0, 0.97, 1.0)   # gamma warm
-                _CB10.inputs[4].default_value = (1.06, 1.0, 0.94, 1.0)   # warm lift
-                fill.data.color = (1.0, 0.78, 0.52)
+                _CB10.inputs[8].default_value = (1.0, 1.0, 0.97, 1.0)   # gain warm
+                _CB10.inputs[6].default_value = (1.01, 1.0, 0.99, 1.0)   # gamma warm
+                _CB10.inputs[4].default_value = (1.02, 1.0, 0.98, 1.0)   # warm lift
+                fill.data.color = (1.0, 0.82, 0.62)
+                if _BOUNCE10 is not None:
+                    _BOUNCE10.data.energy = 26.0
+            elif sid == 'cheer':                 # sunset -> warmth ~+0.20 (was +0.054)
+                _CB10.inputs[8].default_value = (1.015, 1.0, 0.955, 1.0)
+                _CB10.inputs[6].default_value = (1.015, 1.0, 0.985, 1.0)
+                _CB10.inputs[4].default_value = (1.03, 1.0, 0.97, 1.0)
+                fill.data.color = (1.0, 0.78, 0.56)
                 if _BOUNCE10 is not None:
                     _BOUNCE10.data.energy = 34.0
-            elif sid == 'cheer':                 # sunset -> warmth ~+0.20 (was +0.054)
-                _CB10.inputs[8].default_value = (1.07, 1.0, 0.88, 1.0)
-                _CB10.inputs[6].default_value = (1.04, 1.0, 0.95, 1.0)
-                _CB10.inputs[4].default_value = (1.07, 1.0, 0.93, 1.0)
-                fill.data.color = (1.0, 0.72, 0.46)
-                if _BOUNCE10 is not None:
-                    _BOUNCE10.data.energy = 44.0
     except Exception as _e:
         print('e14 WARN 50K grade failed:', _e)
 

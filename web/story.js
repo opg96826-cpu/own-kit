@@ -122,7 +122,7 @@ const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#d9433a', top: '#3f74c4'
 const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#a83e96' };
 const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f7fc9', top: '#2f9e6e', pants: '#3b3f52' };
 // group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
-const P = { eng: [0.55, GROUND, 2.55], ta: [-0.95, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.28, GROUND, 4.25] };
+const P = { eng: [0.55, GROUND, 2.55], ta: [-1.05, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.05, GROUND, 4.25] };
 export const actorsAt = (f, T, sid) => {
   const S = shotById(sid, f), out = [];
   const eng = (o, pos = P.eng) => out.push(R(T, 'eng', ENGINEER, { seed: 3, blink: blinkAt(f, 3), ...o }, pos));
