@@ -796,12 +796,12 @@ print('e12: camera-facing density + cobble wear added; scatter', _scatter_n12)
 
 # ================= 3. KIARA HILL + RICHER SUNSET SKY ======================
 try:
-    _thr6.inputs[1].default_value = 1.55    # right-side slope (v10: 1.30)
-    _thr6.inputs[2].default_value = 0.50    # base threshold (v10: 0.44)
-    _hmap6.inputs['From Max'].default_value = 0.30
+    _thr6.inputs[1].default_value = 1.75    # right-side slope (v10: 1.30)
+    _thr6.inputs[2].default_value = 0.54    # base threshold (v10: 0.44)
+    _hmap6.inputs['From Max'].default_value = 0.26
     _hmix6.inputs[1].default_value = hexc('#f0a04e')  # warm horizon
     _hmix6.inputs[2].default_value = hexc('#b7c8d8')  # less pale upper haze
-    print('e12: horizon haze strengthened again (thr 0.50+1.55r)')
+    print('e12: horizon haze strengthened again (thr 0.54+1.75r)')
 except Exception as _e:
     print('e12 WARN haze strengthen failed:', _e)
 
@@ -851,8 +851,8 @@ try:
     _amt12.interpolation_type = 'SMOOTHSTEP'
     _amt12.inputs['From Min'].default_value = 0.08
     _amt12.inputs['From Max'].default_value = 0.62
-    _amt12.inputs['To Min'].default_value = 0.13
-    _amt12.inputs['To Max'].default_value = 0.32
+    _amt12.inputs['To Min'].default_value = 0.18
+    _amt12.inputs['To Max'].default_value = 0.45
     _wnt12.links.new(_neg6.outputs[0], _amt12.inputs['Value'])
     _lum12 = _wnt12.nodes.new('ShaderNodeRGBToBW')
     _wnt12.links.new(_cammix6.outputs[0], _lum12.inputs['Color'])
@@ -889,14 +889,15 @@ def apply_shot_light(sid):
     _orig12_apply(sid)
     try:
         if 'sunset' in _SKY_HS:
-            _SKY_HS['sunset'].inputs['Saturation'].default_value = 1.54
-            _SKY_HS['sunset'].inputs['Value'].default_value = 0.98
+            _SKY_HS['sunset'].inputs['Saturation'].default_value = 1.62
+            _SKY_HS['sunset'].inputs['Value'].default_value = 1.0
         if 'day' in _SKY_HS:
             _SKY_HS['day'].inputs['Saturation'].default_value = 1.48
             _SKY_HS['day'].inputs['Value'].default_value = 1.0
         if sid == 'hero':
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.51
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.54
+                _GRADE7['hs'].inputs['Value'].default_value = 1.15
             if _CB10 is not None:
                 _CB10.inputs[8].default_value = (0.955, 1.0, 1.02, 1.0)
                 _CB10.inputs[6].default_value = (0.985, 1.0, 1.015, 1.0)
@@ -905,7 +906,8 @@ def apply_shot_light(sid):
                 _BOUNCE10.data.energy = 22.0
         elif sid == 'cheer':
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.50
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.53
+                _GRADE7['hs'].inputs['Value'].default_value = 1.15
             if _CB10 is not None:
                 _CB10.inputs[8].default_value = (1.0, 1.0, 0.97, 1.0)
                 _CB10.inputs[6].default_value = (1.008, 1.0, 0.995, 1.0)
@@ -914,7 +916,8 @@ def apply_shot_light(sid):
                 _BOUNCE10.data.energy = 34.0
         else:
             if 'hs' in _GRADE7:
-                _GRADE7['hs'].inputs['Saturation'].default_value = 1.43
+                _GRADE7['hs'].inputs['Saturation'].default_value = 1.46
+                _GRADE7['hs'].inputs['Value'].default_value = 1.15
             if _CB10 is not None:
                 _CB10.inputs[8].default_value = (0.945, 1.0, 1.065, 1.0)
                 _CB10.inputs[6].default_value = (0.972, 1.0, 1.03, 1.0)
