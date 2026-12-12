@@ -2512,6 +2512,9 @@ const FACES = {
   think:     { eyes: ["dot", "dot"],   brows: [[-8, 0, 6], [4, -6, 6]],     mouth: "tinyfrown" },
   laugh:     { eyes: ["chev", "chev"], brows: [[-6, -4, 8], [-6, -4, 8]],   mouth: "open" },
   wink:      { eyes: ["wink", "dot"],  brows: [[0, -2, 7], [-6, -8, 9]],    mouth: "grin" },
+  panic:     { eyes: ["ring", "ring"], brows: [[-14, 4, 2], [-14, 4, 2]],   mouth: "o", sweat: true },
+  strain:    { eyes: ["chev", "chev"], brows: [[14, -8, 0], [14, -8, 0]],   mouth: "squiggle", sweat: true },
+  deadpan:   { eyes: ["half", "half"], brows: [[0, 0, 2], [0, 0, 2]],       mouth: "flat" },
 };
 const RMOUTH = {
   small: (g, x, y) => line(g, [[x - 9, y + 2], [x + 9, y + 2]], 6.5, FC),
@@ -2616,7 +2619,7 @@ const rickBody = (g, o, opts = {}) => {
   const { pose = "stand", expr = "neutral", look = 0, L = "hang", R = "hang", propL = null, propR = null, headTilt = 0, weight = 1 } = opts;
   const kid = !!o.kid, BW = kid ? 62 : 66, BH = kid ? 170 : 225, LL = kid ? 175 : 255;
   const bodyBot = pose === "sit" ? 0 : -LL, bodyTop = bodyBot - BH;
-  const hcy = bodyTop - 92 + 30, hcx = 0;
+  const hcy = bodyTop - 100 + 30, hcx = 0;
   const legCol = FC, limb = 11.5 * weight;
   const b = { cx: 0, x0: -BW, x1: BW, y0: bodyTop, y1: bodyBot, w: 2 * BW, h: BH };
   // legs
@@ -2661,13 +2664,13 @@ const rickBody = (g, o, opts = {}) => {
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
   const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.10)"); shg.addColorStop(0.55, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(30,15,40,0.22)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
-  inkRing(g, pill, 11 * weight, 0.35, Math.PI * 0.5, FC);
+  inkRing(g, pill, 9 * weight, 0.35, Math.PI * 0.5, FC);
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (front.has(pname(p))) drawArm(s, p, pr); });
   // head
   g.save(); if (headTilt) { g.translate(hcx, hcy + 90); g.rotate(headTilt * D2R); g.translate(-hcx, -(hcy + 90)); }
   if (HAIR_BEHIND[o.hairStyle] && !["hardhat", "pilot"].includes(o.hat)) HAIR_BEHIND[o.hairStyle](g, hcx, hcy, o);
-  const hp = sup(hcx, hcy, 102, 95, 2.05, 2.25, 80);
-  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 12 * weight, 0.35, Math.PI * 0.5, FC);
+  const hp = sup(hcx, hcy, 108, 102, 2.05, 2.25, 80);
+  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 9.5 * weight, 0.35, Math.PI * 0.5, FC);
   if (o.beard) { const bc = o.beard, top = hcy + 62;
     const bp = [[hcx - 72, top - 18], ...qc([hcx - 72, top - 18], [hcx - 92, top + 70], [hcx - 40, top + 104]), ...qc([hcx - 40, top + 104], [hcx - 20, top + 92], [hcx, top + 118]), ...qc([hcx, top + 118], [hcx + 20, top + 92], [hcx + 40, top + 104]), ...qc([hcx + 40, top + 104], [hcx + 92, top + 70], [hcx + 72, top - 18]), ...qc([hcx + 72, top - 18], [hcx, top + 20], [hcx - 72, top - 18])];
     softShade(g, bp, hcx, top + 40, 90, bc, mulc(bc, 0.82)); inkRing(g, bp, 9 * weight, 0.3, Math.PI * 0.5, FC);

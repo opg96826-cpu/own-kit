@@ -389,3 +389,6 @@ These four were downloaded in v1 but are skipped by `download_polyhaven.py` (`SK
 ## Failures
 
 None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /files listing). No requested asset was unobtainable.
+
+## v9 (Dec 12, 2026)
+- No new assets. Pacing/camera/character/captions round: web/story.js 8 shots hard cuts, web/toon.js head 31.3% + panic/strain/deadpan faces, data/captions.ass spec anchor/size, blender/parts/e9_realism.py hero/cheer warmth. Cards re-exported: 146 (was 199).

@@ -8,8 +8,9 @@ const seen = new Map();
 window.TOTAL = TOTAL;
 window.texture = (name) => TEXTURES[name]().toDataURL('image/png');
 window.textureNames = Object.keys(TEXTURES);
-const state = (f, sid, newCards) => {
-  const C = camAt(f, sid), D = dofAt(f, sid), list = actorsAt(f, T, sid), out = [];
+const state = (f, shotId, newCards) => {
+  const shot = SHOTS.find((x) => x.id === shotId) || {};
+  const C = camAt(f, shotId), D = dofAt(f, shotId), list = actorsAt(f, T, shotId), out = [];
   for (const a of list) {
     let id = seen.get(a.key);
     if (id === undefined) { id = seen.size; seen.set(a.key, id);
@@ -17,7 +18,7 @@ const state = (f, sid, newCards) => {
       newCards.push([id, cv.toDataURL('image/webp', 0.9)]); }
     out.push({ id, who: a.key.split('{')[0], x: a.x, y: a.y, z: a.z, s: a.s || 1 });
   }
-  return { sid, set: (SHOTS.find((x) => x.id === sid) || {}).set, cam: { pos: C.pos, look: C.look, fov: C.fov, roll: C.roll || 0 }, dof: D, actors: out, grow: worldAt(f).grow, sunset: worldAt(f).sunset };
+  return { sid: shot.sid || shotId, shot: shotId, set: shot.set, cam: { pos: C.pos, look: C.look, fov: C.fov, roll: C.roll || 0 }, dof: D, actors: out, grow: worldAt(f).grow, sunset: worldAt(f).sunset };
 };
 // moving dissolve: the last XF frames of a shot also carry the NEXT shot's state; Blender renders both and mixes them
 window.exportFrame = (f) => {
