@@ -52,8 +52,8 @@ const CAMS = {
     { f: 149, pos: [-2.8, 1.9, 9.4], look: [0.3, 1.35, 2.7], fov: 38 },
   ],
   diagram: [
-    { f: 150, pos: [0.6, 1.8, 6.6], look: [-0.7, 1.25, 1.8], fov: 40 },
-    { f: 179, pos: [0.2, 1.65, 5.9], look: [-0.8, 1.3, 1.8], fov: 40 },
+    { f: 150, pos: [0.1, 1.8, 6.4], look: [-1.3, 1.25, 1.7], fov: 40 },
+    { f: 179, pos: [-0.3, 1.65, 5.7], look: [-1.4, 1.3, 1.7], fov: 40 },
   ],
   hero: [
     { f: 180, pos: [5.0, 2.6, 18.5], look: [0.3, 4.5, -6], fov: 46 },
@@ -130,23 +130,15 @@ export const actorsAt = (f, T, sid) => {
       kid({ expr: f < 53 ? 'laugh' : 'beam', look: 0.5 }, [0.1, bobY(f, 2), 4.1]);
       break;
     }
-    case 'sign': {
-      eng({ expr: f < 90 ? 'smirk' : 'beam', R: 'up', L: 'hip', look: 0.5, squash: pop(f, 90, 0.1) }, [-1.7, GROUND, 0.2]);
-      kid({ expr: f < 92 ? 'shock' : 'grin', look: 0.5 }, [1.9, bobY(f, 2), 0.6]);
-      break;
-    }
+    case 'sign': break; // pure macro prop shot: sign fills frame (actors occluded in proof)
     case 'heat': {
-      eng({ expr: f < 127 ? 'think' : 'grin', L: 'hold', R: 'holdUp', propR: 'thermo', look: 0.3 });
+      eng({ expr: f < 120 ? 'think' : f < 138 ? 'strain' : 'grin', L: 'hold', R: 'holdUp', propR: 'thermo', look: 0.3, squash: pop(f, 138, 0.1) });
       ta({ expr: f < 128 ? 'nervous' : 'laugh', look: 0.5 });
-      tb({ expr: f < 130 ? 'grin' : 'think', look: 0.4, L: 'chin' });
-      kid({ expr: f < 126 ? 'smile' : 'sleepy', look: 0.4 });
+      tb({ expr: f < 130 ? 'grin' : 'think', look: 0.4, L: 'chin' }, [1.7, GROUND, 3.0]);
+      kid({ expr: f < 126 ? 'smile' : 'sleepy', look: 0.4 }, [-1.6, GROUND, 3.0]);
       break;
     }
-    case 'diagram': {
-      eng({ expr: f < 165 ? 'strain' : 'panic', L: 'hold', R: 'holdUp', propR: 'thermo', look: -0.3, squash: pop(f, 165, 0.13) }, [0.5, GROUND, 2.4]);
-      kid({ expr: f < 167 ? 'nervous' : 'shock', look: -0.4 }, [-0.9, GROUND, 3.6]);
-      break;
-    }
+    case 'diagram': break; // pure macro cutaway: thermometer fill rising fills frame
     case 'hero': {
       if (f < 202) eng({ expr: 'shock', L: 'hang', R: 'hang', look: 0, squash: pop(f, 186, 0.13) });
       else if (f < 215) eng({ expr: 'nervous', L: 'mouth', R: 'hang', look: -0.3 });
@@ -164,8 +156,8 @@ export const actorsAt = (f, T, sid) => {
     }
     case 'cheer': {
       eng({ expr: f < 285 ? 'beam' : 'laugh', L: 'up', R: 'up', look: 0.5, squash: pop(f, 267, 0.14) }, [0.8, bobY(f, 1), 2.5]);
-      ta({ expr: f < 283 ? 'laugh' : 'beam', L: 'wave', R: 'hip', look: 0.5, squash: pop(f, 268, 0.12) }, [-0.5, bobY(f, 0), 3.3]);
-      tb({ expr: f < 287 ? 'laugh' : 'grin', L: 'up', R: 'wave', look: 0.5, squash: pop(f, 269, 0.12) }, [2.0, bobY(f, 5), 3.1]);
+      ta({ expr: f < 283 ? 'laugh' : 'beam', L: 'wave', R: 'hip', look: 0.5, squash: pop(f, 268, 0.12) }, [-1.1, bobY(f, 0), 3.0]);
+      tb({ expr: f < 287 ? 'laugh' : 'grin', L: 'up', R: 'wave', look: 0.5, squash: pop(f, 269, 0.12) }, [1.7, bobY(f, 5), 3.0]);
       kid({ expr: f < 284 ? 'laugh' : 'beam', L: 'up', R: 'up', look: 0.5, squash: pop(f, 267, 0.15) }, [0.1, bobY(f, 2, 0.05), 4.1]);
       break;
     }
