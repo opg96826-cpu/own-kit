@@ -52,7 +52,7 @@ try:
     for _m in _fac10:
         _b = _m.node_tree.nodes['Principled BSDF']
         _b.inputs['Emission Color'].default_value = hexc('#d99a5c')
-        _b.inputs['Emission Strength'].default_value = 0.20
+        _b.inputs['Emission Strength'].default_value = 0.16
     print('e10: facade warm lift (mansards +', len(_fac10), 'wall mats)')
 except Exception as _e:
     print('e10 WARN facade warm lift failed:', _e)
@@ -127,25 +127,29 @@ try:
 except Exception as _e:
     print('e10 WARN shadow quality failed:', _e)
 
-# ================= 4. MIST: world volume scatter (atmospheric depth) ========
+# ================= 4. MIST: finite volume box (atmospheric depth) ===========
+# NOTE: world volume scatter blackened the sky in proof run 48957027236
+# (infinite extent -> sky rays fully absorbed). Finite box around the set
+# only; camera inside it. Density per shot via material node.
 _MIST10 = None
 try:
-    _wnt10 = W.node_tree
-    _wout10 = None
-    for _n in _wnt10.nodes:
-        if _n.bl_idname == 'ShaderNodeOutputWorld':
-            _wout10 = _n
-    _MIST10 = _wnt10.nodes.new('ShaderNodeVolumeScatter')
+    _mm10 = bpy.data.materials.new('v10_mist'); _mm10.use_nodes = True
+    _mnt10 = _mm10.node_tree
+    _mnt10.nodes.remove(_mnt10.nodes['Principled BSDF'])
+    _MIST10 = _mnt10.nodes.new('ShaderNodeVolumeScatter')
     _MIST10.inputs['Color'].default_value = hexc('#e8c9a0')
-    _MIST10.inputs['Density'].default_value = 0.0012
+    _MIST10.inputs['Density'].default_value = 0.002
     try:
         _MIST10.inputs['Anisotropy'].default_value = 0.6
     except Exception:
         pass
-    _wnt10.links.new(_MIST10.outputs[0], _wout10.inputs['Volume'])
-    print('e10: world mist volume armed (density per shot)')
+    _mout10 = _mnt10.nodes['Material Output']
+    _mnt10.links.new(_MIST10.outputs[0], _mout10.inputs['Volume'])
+    _mist_obj = obj('v10_mist_box', g_box(110, 42, 110), _mm10,
+                    (0, 12, -8), parent=ST, ink=0, shadow=False)
+    print('e10: finite mist box armed (density per shot)')
 except Exception as _e:
-    print('e10 WARN mist volume failed:', _e)
+    print('e10 WARN mist box failed:', _e)
 
 # ================= 5. BLOOM RETRY: subtle Fog Glow ==========================
 try:
@@ -206,9 +210,9 @@ def apply_shot_light(sid):
                 _CB10.inputs[6].default_value = (1.025, 1.0, 0.975, 1.0)
             fill.data.color = (1.0, 0.76, 0.54)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 900.0
+                _BOUNCE10.data.energy = 500.0
             if _MIST10 is not None:
-                _MIST10.inputs['Density'].default_value = 0.0035
+                _MIST10.inputs['Density'].default_value = 0.005
         else:
             S.view_settings.exposure = 0.34
             if 'hs' in _GRADE7:
@@ -219,7 +223,7 @@ def apply_shot_light(sid):
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 0.0
             if _MIST10 is not None:
-                _MIST10.inputs['Density'].default_value = 0.0012
+                _MIST10.inputs['Density'].default_value = 0.002
     except Exception as _e:
         print('e10 WARN per-shot grade failed:', _e)
 print('e10 DONE: facade warm + hill haze + mist + contact shadow + bloom retry')
