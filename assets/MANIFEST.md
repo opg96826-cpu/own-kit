@@ -2,6 +2,10 @@
 
 This pack contains the complete asset set for the Ricks-Clips-style Blender 3D Shorts pipeline (Eiffel Tower / Paris plaza scene, 1080x1920, EEVEE): 7 HDRIs, 20 PBR texture sets, and 30 glTF 3D models, all downloaded as CC0 public-domain assets from Poly Haven (polyhaven.com). Downloaded 2026-12-11, total 279 files, 0.58 GB, stored under ~/workspace/ricks-clips-style/own-kit/assets/. Every requested slug existed at download time — zero substitutions were made (except the 4 heavy trees listed below).
 
+## v8 world realism round (Dec 12, 2026)
+
+- **No new external assets.** Skyline rebuilt per-building (plaster PBR yellow_plaster / white_plaster_rough_01 / worn_mossy_plasterwall / grey_plaster + exposed brick_wall_02 patches + stone_tiles base/quoins + metal_plate / clay_roof_tiles roofs, all existing Poly Haven CC0), deep window reveals/balconies, built full-green bush canopies (island_tree_01 leaves), value/saturation grade lift — all procedural in `blender/parts/e8_realism.py`.
+
 ## v7 warmth + skyline round (Dec 12, 2026)
 
 - **No new external assets.** Warm textured skyline rebuild (plaster PBR: yellow_plaster / white_plaster_rough_01 / worn_mossy_plasterwall + metal_plate roofs, all existing Poly Haven CC0), dense green leaf-card shells (island_tree_01 leaves), warm bounce fill, compositor grade — all procedural in `blender/parts/e7_realism.py`.
