@@ -2692,7 +2692,7 @@ const rickBody = (g, o, opts = {}) => {
 export const SIT_LIFT = (kid) => 0; // in pose "sit" the origin is the seat (bottom of the body)
 
 // squash & stretch around the feet; everything else lives in rickBody
-export const rick = (g, o, opts = {}) => { const q = opts.squash || 0; if (!q) return rickBody(g, o, opts); g.save(); g.scale(1 + q, 1 - q); rickBody(g, o, opts); g.restore(); };
+export const rick = (g, o, opts = {}) => { const q = opts.squash || 0, ln = opts.lean || 0; if (!q && !ln) return rickBody(g, o, opts); g.save(); if (ln) g.rotate(ln * D2R); if (q) g.scale(1 + q, 1 - q); rickBody(g, o, opts); g.restore(); };
 
 
 // ---------- story additions, same locked look (thick FC ink, soft shade, painted detail) ----------

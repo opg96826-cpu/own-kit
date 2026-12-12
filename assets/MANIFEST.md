@@ -398,3 +398,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v12 (Dec 12, 2026)
 - No new assets (279 files unchanged). Geometry density/detail variety is procedural (blender/parts/e9zzz_v12.py: irregularised seams/skyline setbacks, 11 skyline gap-fillers + annexes, varied window lighting, shopfronts/awnings/blade signs/posters, cafe sets/bicycles/wheelbarrows/planters/laundry/bollards, cobble wear + scatter, stronger horizon haze + camera-ray sunset gradient, warmth trim).
+
+## v13 (Dec 12, 2026)
+- No new assets (279 files unchanged). Character/camera/pacing round: web/story.js 9 shots (payoff MCU split from cheer), stepped noodle-arm gesture arcs, expression swaps <=0.8s (17/19 presets), squash/stretch pops, kid walk-in, kinetic macro zooms, group framing inside MS edges; web/toon.js lean support; blender/parts/e_cards_cam_v13.py card emission +9.5% (face luminance) and HS sat +0.03/value +0.01. Cards re-exported: 652 (was 128), data/frames.json regenerated. Timeline audit: scripts/audit_v13.mjs.
