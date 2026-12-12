@@ -66,8 +66,8 @@ def _wall8(name, tint, slug, emit_s, seed):
     diff = _tex8(nt, slug, 'diff', mp.outputs[0])
     if diff:
         hs = nt.nodes.new('ShaderNodeHueSaturation')
-        hs.inputs['Saturation'].default_value = 0.55     # let tint own the hue
-        hs.inputs['Value'].default_value = 1.18
+        hs.inputs['Saturation'].default_value = 0.9
+        hs.inputs['Value'].default_value = 1.22
         nt.links.new(diff.outputs['Color'], hs.inputs['Color'])
         base = hs.outputs['Color']
     else:
@@ -95,8 +95,8 @@ def _wall8(name, tint, slug, emit_s, seed):
         nt.links.new(bhs.outputs['Color'], pmx.inputs[2])
         base = pmx.outputs[0]
     # large blotch + vertical grime streaks, multiplied in
-    for sc, lo, hi in (((0.30, 0.30, 0.30), 0.52, 1.30),      # blotches
-                       ((1.7, 0.16, 1.7), 0.66, 1.02)):       # rain streaks
+    for sc, lo, hi in (((0.30, 0.30, 0.30), 0.64, 1.38),      # blotches
+                       ((1.7, 0.16, 1.7), 0.74, 1.04)):       # rain streaks
         smp = nt.nodes.new('ShaderNodeMapping')
         smp.inputs['Scale'].default_value = sc
         smp.inputs['Location'].default_value = (rnd.uniform(0, 9), rnd.uniform(0, 9), 0)
@@ -170,8 +170,8 @@ def _roof8(name, tint, slug, seed):
     base = None
     if diff:
         hs = nt.nodes.new('ShaderNodeHueSaturation')
-        hs.inputs['Saturation'].default_value = 0.5
-        hs.inputs['Value'].default_value = 1.1
+        hs.inputs['Saturation'].default_value = 0.65
+        hs.inputs['Value'].default_value = 1.18
         nt.links.new(diff.outputs['Color'], hs.inputs['Color'])
         base = hs.outputs['Color']
     nse = nt.nodes.new('ShaderNodeTexNoise')
@@ -180,7 +180,7 @@ def _roof8(name, tint, slug, seed):
     nt.links.new(tc.outputs['Object'], nse.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.3
-    ramp.color_ramp.elements[0].color = (0.55, 0.53, 0.52, 1)
+    ramp.color_ramp.elements[0].color = (0.65, 0.62, 0.60, 1)
     ramp.color_ramp.elements[1].position = 0.7
     ramp.color_ramp.elements[1].color = (1.25, 1.2, 1.12, 1)
     nt.links.new(nse.outputs['Fac'], ramp.inputs[0])
@@ -201,16 +201,16 @@ def _roof8(name, tint, slug, seed):
         nt.links.new(nor.outputs['Color'], nm.inputs['Color'])
         nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
     b.inputs['Emission Color'].default_value = hexc(tint)
-    b.inputs['Emission Strength'].default_value = 0.05
+    b.inputs['Emission Strength'].default_value = 0.10
     return m
 
-_TINTS8 = ('#e6cf9f', '#d9b47e', '#e0b48c', '#e8dcc0', '#cfa06a', '#d8c49c',
-           '#dfae84', '#e2cda6', '#cbb086', '#e9d3ae')
+_TINTS8 = ('#e8c88f', '#dda96e', '#e3ac76', '#ecd9ae', '#d29a5e', '#e0bd84',
+           '#e2a878', '#e8cc96', '#d8b078', '#eac794')
 _SLUGS8 = ('yellow_plaster', 'white_plaster_rough_01', 'worn_mossy_plasterwall',
            'grey_plaster', 'yellow_plaster', 'white_plaster_rough_01')
 _ROOFS8 = [_roof8('sky8_roof%d' % i, t, s, 800 + i) for i, (t, s) in enumerate((
-    ('#a08b74', 'metal_plate'), ('#937d68', 'metal_plate'),
-    ('#a5826a', 'clay_roof_tiles'), ('#8d7a66', 'metal_plate')))]
+    ('#b39a7c', 'metal_plate'), ('#a88a6e', 'metal_plate'),
+    ('#b58a6c', 'clay_roof_tiles'), ('#9d8872', 'metal_plate')))]
 _STONE8 = mat_pbr('stone_tiles', uv_scale=1.0)
 _FRAME8 = mat_toon('#e3d0a4', 0.88, 0.08, '#e8c88a', 0.10)
 _REVEAL8 = mat_toon('#33291f', 0.9)
@@ -218,7 +218,7 @@ _WINLIT8 = mat_emit('#ffc06a', 2.0)
 _WINDARK8 = mat_toon('#4a3a2c', 0.45, 0.3, '#6a4c30', 0.10)
 _MULL8 = mat_toon('#3a2f26', 0.8)
 _SHUT8 = [mat_toon(c, 0.85) for c in ('#4a6a62', '#8a4a38', '#c8b088', '#5a6a7a', '#6a7a4a')]
-_TERRA8 = mat_pbr('brick_wall_02', uv_scale=1.0)
+_TERRA8 = mat_toon('#b07a56', 0.9, 0.08, '#a06a48', 0.14)
 _RAIL8 = mat_toon('#2e2822', 0.7)
 
 def _window8(g, wx, wy, rnd, detail):
@@ -351,13 +351,13 @@ def _sky_block8(x, z, w, h, detail, emit_s, seed):
     return g
 
 _ROWS8 = [
-    (-27, 2, 0.05, [(-26, 9, 10), (-17.5, 8, 11), (-9.5, 7.5, 10.5),
+    (-27, 2, 0.11, [(-26, 9, 10), (-17.5, 8, 11), (-9.5, 7.5, 10.5),
                      (-2, 8, 11.5), (6, 8, 11), (14, 8, 12.5),
                      (22.5, 9, 12), (31.5, 9, 13)]),
-    (-38, 1, 0.08, [(-34, 11, 13), (-22, 10, 11.5), (-11, 10, 11),
+    (-38, 1, 0.14, [(-34, 11, 13), (-22, 10, 11.5), (-11, 10, 11),
                      (0, 11, 15), (11.5, 10, 16.5), (22.5, 11, 15),
                      (34, 11, 17)]),
-    (-54, 0, 0.14, [(-42, 14, 18), (-27, 13, 16), (-13, 13, 15),
+    (-54, 0, 0.19, [(-42, 14, 18), (-27, 13, 16), (-13, 13, 15),
                      (2, 14, 20), (17, 13, 22), (31, 14, 19), (46, 14, 21)]),
 ]
 _seed8 = 0
@@ -366,7 +366,7 @@ for _z, _det, _emit, _blocks in _ROWS8:
         _seed8 += 1
         _sky_block8(_x, _z, _w, _h, _det, _emit, _seed8)
 _dome8 = grp('skyline_dome', (27, 0, -46), parent=ST)
-_dome_wall = _wall8('sky8_domewall', '#e2cda6', 'white_plaster_rough_01', 0.12, 991)
+_dome_wall = _wall8('sky8_domewall', '#e8cc96', 'white_plaster_rough_01', 0.16, 991)
 obj('dome_base', g_box(7, 13, 6), _dome_wall, (0, 6.5, 0), parent=_dome8, ink=0)
 obj('dome_drum', g_cyl(2.4, 2.7, 3.2, 16), _dome_wall, (0, 14.6, 0), parent=_dome8, ink=0, smooth=True)
 _bm8 = g_sphere(2.5, 20, 12); bmesh.ops.scale(_bm8, vec=(1.0, 1.45, 1.0), verts=_bm8.verts)
@@ -374,7 +374,7 @@ obj('dome_top', _bm8, _ROOFS8[1], (0, 16.4, 0), parent=_dome8, ink=0, smooth=Tru
 obj('dome_spire', g_cone(0.35, 3.2, 10), _ROOFS8[1], (0, 21.2, 0), parent=_dome8, ink=0)
 _spire8 = grp('skyline_spire', (-33, 0, -42), parent=ST)
 obj('spire_base', g_box(5, 14, 5),
-    _wall8('sky8_spirewall', '#dfc298', 'yellow_plaster', 0.10, 992),
+    _wall8('sky8_spirewall', '#e3bc84', 'yellow_plaster', 0.14, 992),
     (0, 7, 0), parent=_spire8, ink=0)
 obj('spire_top', g_cone(1.7, 7.5, 4), _ROOFS8[0], (0, 17.7, 0), (0, P2 / 2, 0), parent=_spire8, ink=0)
 _bump8('skyline_landmark', 6)
@@ -390,6 +390,15 @@ for _o in list(S.objects):
     if _is_sc:
         _delete_hierarchy(_o); _scatter_del += 1
 print('e8: deleted', _scatter_del, 'twiggy scatter_shrub clumps')
+_shrub_del = 0
+for _o in list(S.objects):
+    try:
+        _is_sh = _o.name.startswith(('shrub_01', 'shrub_02'))
+    except Exception:
+        continue
+    if _is_sh:
+        _delete_hierarchy(_o); _shrub_del += 1
+print('e8: deleted', _shrub_del, 'twiggy shrub_01/02 glTF objects (all copies)')
 
 def _core8_mat():
     m = bpy.data.materials.new('leaf8_core'); m.use_nodes = True; nt = m.node_tree
@@ -433,20 +442,36 @@ def _bush8(cx, cz, s=1.0, seed=0):
     _bump8('bush_cards', n)
     return n
 
-_bush8(-7.5, -8, 1.05, 1)    # shrub_01 spot, centre-left behind actors
-_bush8(7.5, -8.5, 1.0, 2)    # shrub_02 spot, centre-right behind actors
-_bush8(-8.5, 5.0, 0.9, 3)    # foreground-left shrub_02 spot
+_bush8(-5.5, -7.5, 1.25, 1)  # centre-left behind actors (was shrub_01)
+_bush8(5.5, -8, 1.2, 2)      # centre-right behind actors (was shrub_02)
+_bush8(-8.5, 5.0, 0.9, 3)    # foreground-left shrub spot
 print('e8: built full-green canopies over shrub spots (core blobs + dense cards)')
+
+# facade row warm lift: plaster walls + mansards read teal-dark in sunset
+# shadow; low warm emission keeps texture while restoring sun-caught stone.
+_fac_mats = set()
+for _o in S.objects:
+    if _o.name.startswith('facade_wall') and _o.type == 'MESH':
+        for _m in _o.data.materials:
+            if _m: _fac_mats.add(_m)
+for _m in list(_fac_mats) + [SLATE6, SLATE6B]:
+    try:
+        _b = _m.node_tree.nodes['Principled BSDF']
+        _b.inputs['Emission Color'].default_value = hexc('#c89868')
+        _b.inputs['Emission Strength'].default_value = 0.13
+    except Exception:
+        pass
+print('e8: warm emission lift on', len(_fac_mats), 'facade wall mats + mansards')
 
 # ================= 3. GRADE: value + sat up, warmth traded down =================
 try:
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
-            _node.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)    # Lift neutral
-            _node.inputs[6].default_value = (1.0, 1.0, 1.0, 1.0)    # Gamma neutral
-            _node.inputs[8].default_value = (1.0, 1.0, 0.995, 1.0)  # Gain ~neutral
+            _node.inputs[4].default_value = (1.01, 1.0, 0.99, 1.0)   # Lift warm
+            _node.inputs[6].default_value = (1.015, 1.0, 0.985, 1.0)  # Gamma warm
+            _node.inputs[8].default_value = (1.03, 1.0, 0.96, 1.0)   # Gain warm
         if _node.bl_idname == 'CompositorNodeHueSat':
-            _node.inputs['Value'].default_value = 1.10
+            _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
 except Exception as _e:
     print('e8 WARN grade rebalance failed:', _e)
@@ -456,13 +481,13 @@ def apply_shot_light(sid):
     """e7 rig + v8 value/sat lift (warmth traded toward REF)."""
     _orig8_apply(sid)
     if sid in ('hero', 'cheer'):
-        S.view_settings.exposure = 0.34 if sid == 'hero' else 0.80
+        S.view_settings.exposure = 0.44 if sid == 'hero' else 0.92
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.20
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
     else:
-        S.view_settings.exposure = 0.20
+        S.view_settings.exposure = 0.28
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.18
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.24
 print('e8: exposure hero 0.34 / cheer 0.80 / day 0.20, HS sat 1.20/1.18 armed')
 
 # ================= TOTALS ==========================================================
