@@ -3392,6 +3392,11 @@ sys.stdout.flush()
 #  (sat 0.622 / warmth +0.214 vs REF 0.450/+0.094, mustard-orange cast).
 #  Dialled back: compositor HS 1.38/1.28 -> 1.16/1.12, warm gains halved,
 #  skyline tints desaturated/lightened, emission down, leaf emission down.
+#  v7.2 (proof2 run 48937068842 viewed): sat 0.476 close to REF 0.450 but
+#  warmth +0.142 still high, skyline walls mustard-flat (texture invisible),
+#  centre bush behind actors still twiggy. HS -> 1.10/1.08, wall texture
+#  saturation down + bigger/stronger noise blotches, roofs lighter,
+#  centre hedge shells added behind the actors.
 #  4. GRADE TOWARD REF: hero/cheer fill recolored warm sunset bounce
 #     (energy unchanged), facade slate recolored warm zinc, sky saturation
 #     up (day 1.6 / sunset 1.6), exposure up a touch per segment, world PBR
@@ -3428,20 +3433,20 @@ def _wall7(name, tint, slug, emit_s):
         t.image.colorspace_settings.name = 'sRGB'
         nt.links.new(mp.outputs[0], t.inputs[0])
         hs = nt.nodes.new('ShaderNodeHueSaturation')
-        hs.inputs['Saturation'].default_value = 1.35
+        hs.inputs['Saturation'].default_value = 1.0
         hs.inputs['Value'].default_value = 1.12
         nt.links.new(t.outputs['Color'], hs.inputs['Color'])
         base = hs.outputs['Color']
     # large-scale blotch variation (reads at skyline distance)
     nse = nt.nodes.new('ShaderNodeTexNoise')
-    nse.inputs['Scale'].default_value = 0.55
+    nse.inputs['Scale'].default_value = 0.32
     nse.inputs['Detail'].default_value = 2.0
     nt.links.new(tc.outputs['Object'], nse.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (0.72, 0.66, 0.60, 1)
+    ramp.color_ramp.elements[0].color = (0.60, 0.56, 0.52, 1)
     ramp.color_ramp.elements[1].position = 0.75
-    ramp.color_ramp.elements[1].color = (1.18, 1.10, 1.0, 1)
+    ramp.color_ramp.elements[1].color = (1.28, 1.18, 1.05, 1)
     nt.links.new(nse.outputs['Fac'], ramp.inputs[0])
     mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'
     mx.inputs[0].default_value = 1.0
@@ -3468,8 +3473,8 @@ _MID7 = [_wall7('sky7_mid%d' % i, c, s, 0.22) for i, (c, s) in enumerate((
 _FAR7 = [_wall7('sky7_far%d' % i, c, s, 0.28) for i, (c, s) in enumerate((
     ('#e2c49c', 'yellow_plaster'), ('#d8ba92', 'white_plaster_rough_01'),
     ('#e8cba4', 'yellow_plaster')))]
-_ROOF7 = _wall7('sky7_roof', '#ab9076', 'metal_plate', 0.10)
-_ROOF7B = _wall7('sky7_roofb', '#a1846c', 'metal_plate', 0.10)
+_ROOF7 = _wall7('sky7_roof', '#b8a088', 'metal_plate', 0.10)
+_ROOF7B = _wall7('sky7_roofb', '#ac9478', 'metal_plate', 0.10)
 _FRAME7 = mat_toon('#e8d2a0', 0.85, 0.1, '#e8c88a', 0.22)
 _WINLIT7 = mat_emit('#ffc06a', 2.2)
 _WINDARK7 = mat_toon('#5a4636', 0.55, 0.25, '#7a5a3a', 0.12)
@@ -3666,6 +3671,9 @@ _gn7 += _green_shell7(7.5, 1.4, -8.5, 1.9, 1.1, 70)   # shrub_02
 _gn7 += _green_shell7(11, 2.6, 3, 2.1, 1.4, 70)       # island right-mid
 _gn7 += _green_shell7(-12, 3.2, -9, 2.3, 1.5, 70)     # island far left
 _gn7 += _green_shell7(-13.5, 2.6, 5.5, 2.1, 1.4, 50)  # searsia left
+_gn7 += _green_shell7(-4, 1.4, -8.5, 2.2, 1.2, 90)   # centre hedge behind actors
+_gn7 += _green_shell7(0, 1.4, -8.5, 2.2, 1.2, 90)
+_gn7 += _green_shell7(4, 1.4, -8.5, 2.2, 1.2, 90)
 print('e7: +', _gn7, 'dense green shell cards over grey canopies')
 _bump7('trees', _gn7)
 
@@ -3696,7 +3704,7 @@ try:
     _cb7 = _ng7.nodes.new('CompositorNodeColorBalance')
     _cb7.inputs[4].default_value = (1.015, 1.0, 0.975, 1.0)    # Lift warm
     _cb7.inputs[6].default_value = (1.02, 1.0, 0.97, 1.0)    # Gamma warm
-    _cb7.inputs[8].default_value = (1.035, 1.0, 0.95, 1.0)    # Gain warm
+    _cb7.inputs[8].default_value = (1.02, 1.0, 0.97, 1.0)    # Gain warm
     _out7 = _ng7.nodes.new('NodeGroupOutput')
     _ng7.links.new(_rl7.outputs['Image'], _hs7.inputs['Image'])
     _ng7.links.new(_hs7.outputs['Image'], _cb7.inputs['Image'])
@@ -3724,12 +3732,12 @@ def apply_shot_light(sid):
         sun.data.color = (1.0, 0.58, 0.28)
         S.view_settings.exposure = 0.12 if sid == 'hero' else 0.58
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.16
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.10
     else:
         fill.data.color = (1.0, 0.92, 0.80)   # warm daylight bounce, was blue
         S.view_settings.exposure = 0.05
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.12
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.08
 print('e7: warm fill + sky sat 1.6 + exposure/grade per shot armed')
 
 # ================= TOTALS ==========================================================
