@@ -42,18 +42,18 @@ def apply_shot_light(sid):
     try:
         if sid == 'cheer':      # +0.151 -> ~+0.19, far under v14 +0.273
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.045, 1.0, 0.958, 1.0)
+                _CB10.inputs[8].default_value = (1.07, 1.0, 0.94, 1.0)
                 _CB10.inputs[6].default_value = (0.995, 1.0, 1.005, 1.0)
-            fill.data.color = (1.0, 0.76, 0.53)
+            fill.data.color = (1.0, 0.72, 0.48)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 36.0
+                _BOUNCE10.data.energy = 40.0
         elif sid == 'hero':     # +0.172 -> ~+0.20, sun disc kept
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (1.03, 1.0, 0.972, 1.0)
+                _CB10.inputs[8].default_value = (1.05, 1.0, 0.955, 1.0)
                 _CB10.inputs[6].default_value = (0.994, 1.0, 1.006, 1.0)
-            fill.data.color = (1.0, 0.80, 0.59)
+            fill.data.color = (1.0, 0.77, 0.54)
             if _BOUNCE10 is not None:
-                _BOUNCE10.data.energy = 29.0
+                _BOUNCE10.data.energy = 32.0
     except Exception as _e:
         print('e16 WARN warmth nudge failed:', _e)
 
