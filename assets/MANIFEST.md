@@ -392,3 +392,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v9 (Dec 12, 2026)
 - No new assets. Pacing/camera/character/captions round: web/story.js 8 shots hard cuts, web/toon.js head 31.3% + panic/strain/deadpan faces, data/captions.ass spec anchor/size, blender/parts/e9_realism.py hero/cheer warmth. Cards re-exported: 146 (was 199).
+
+## v11 (Dec 12, 2026)
+- No new assets (279 files unchanged). Surface relief is procedural (blender/parts/e9zz_v11.py: noise blotch/grain + brick-course seams + grime streaks + bump + roughness variation injected into roof/wall materials, vertical standing-seam geometry, bevel edge wear) + colour balance (day cooling, hero warmth trim, sat nudge).
