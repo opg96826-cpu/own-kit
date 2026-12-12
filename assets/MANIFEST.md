@@ -395,3 +395,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v11 (Dec 12, 2026)
 - No new assets (279 files unchanged). Surface relief is procedural (blender/parts/e9zz_v11.py: noise blotch/grain + brick-course seams + grime streaks + bump + roughness variation injected into roof/wall materials, vertical standing-seam geometry, bevel edge wear) + colour balance (day cooling, hero warmth trim, sat nudge).
+
+## v12 (Dec 12, 2026)
+- No new assets (279 files unchanged). Geometry density/detail variety is procedural (blender/parts/e9zzz_v12.py: irregularised seams/skyline setbacks, 11 skyline gap-fillers + annexes, varied window lighting, shopfronts/awnings/blade signs/posters, cafe sets/bicycles/wheelbarrows/planters/laundry/bollards, cobble wear + scatter, stronger horizon haze + camera-ray sunset gradient, warmth trim).
