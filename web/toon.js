@@ -2633,17 +2633,40 @@ const drawShoe = (g, x, y, s, weight, o) => { const c = o.shoes ?? FC, w = weigh
   for (let i = 0; i < 3; i++) line(g, [[x - s * (3 + i * 4.5) * w, y - 7.5 * w], [x - s * (0.5 + i * 4.5) * w, y - 3.5 * w]], 2.2 * w, "rgba(246,241,230,0.85)"); };
 const rickBody = (g, o, opts = {}) => {
   const { pose = "stand", expr = "neutral", look = 0, L = "hang", R = "hang", propL = null, propR = null, headTilt = 0, weight = 1 } = opts;
-  const kid = !!o.kid, BW = kid ? 80 : 88, BH = kid ? 205 : 240, LL = kid ? 150 : 190;
+  const kid = !!o.kid, shape = o.shape ?? {};
+  const BW = (kid ? 80 : 88) * (shape.w ?? 1), BH = (kid ? 205 : 240) * (shape.h ?? 1), LL = (kid ? 150 : 190) * (shape.legs ?? 1);
   const bodyBot = pose === "sit" ? 0 : -LL, bodyTop = bodyBot - BH;
-  const hcy = bodyTop - 88 + 26, hcx = 0;
+  const headW = shape.headW ?? 112, headH = shape.headH ?? 84;
+  const hcy = bodyTop - headH + 26, hcx = 0;
   const legCol = FC, limb = 7.2 * weight;
   const b = { cx: 0, x0: -BW, x1: BW, y0: bodyTop, y1: bodyBot, w: 2 * BW, h: BH };
-  // legs
+  // v22 leg stance variety within the same thin-stick type. Feet stay
+  // grounded (except jump/walk lift); knees carry the acting read.
   if (pose === "sit") {
     for (const s of [-1, 1]) { const hx = s * 22, kx = s * 30, ky = bodyBot + 8, fy = bodyBot + LL * 0.66; limbStroke(g, qc([hx, bodyBot - 10], [kx + s * 2, ky - 4], [kx, ky + 6], 6), limb, limb, legCol); limbStroke(g, qc([kx, ky + 6], [kx + s * 4, (ky + fy) / 2], [kx + s * 2, fy], 10), limb, limb * 0.92, legCol); drawShoe(g, kx + s * 10, fy + 2, s, weight, o); }
+  } else if (opts.walk != null) {
+    for (const s of [-1, 1]) { const ph = Math.sin(2 * Math.PI * (opts.walk + (s > 0 ? 0.5 : 0))), up = Math.max(0, ph) * 34, sw = ph * 13;
+      const hx = s * 24, fx = hx + s * 2 + sw, fy = -6 - up;
+      limbStroke(g, qc([hx, bodyBot - 10], [hx + s * 5 + sw * 0.55 + up * 0.42 * s, bodyBot + LL * 0.5 - up * 0.32], [fx, fy], 12), limb, limb * 0.92, legCol);
+      drawShoe(g, fx + s * 10, fy + 1, s, weight, o); }
   } else {
-    for (const s of [-1, 1]) { const ph = opts.walk == null ? 0 : Math.sin(2 * Math.PI * (opts.walk + (s > 0 ? 0.5 : 0))), up = Math.max(0, ph) * 34, sw = ph * 10;
-      const hx = s * 24, fx = hx + s * 2 + sw, fy = -6 - up; limbStroke(g, qc([hx, bodyBot - 10], [hx + s * 4 + sw * 0.5 + up * 0.4 * s, bodyBot + LL * 0.5 - up * 0.3], [fx, fy], 12), limb, limb * 0.92, legCol); drawShoe(g, fx + s * 10, fy + 1, s, weight, o); }
+    const stance = opts.stance ?? "stand";
+    const feet = {
+      stand: { "-1": [-29, -6, -31], "1": [35, -6, 31] },
+      wide: { "-1": [-48, -6, -40], "1": [50, -6, 42] },
+      point: { "-1": [-30, -6, -29], "1": [58, -18, 43] },
+      step: { "-1": [-42, -6, -37], "1": [24, -6, 18] },
+      cross: { "-1": [18, -6, -4], "1": [-20, -6, 5] },
+      brace: { "-1": [-52, -6, -34], "1": [38, -6, 30] },
+      jump: { "-1": [-46, -34, -42], "1": [48, -28, 40] },
+      toe: { "-1": [-27, -6, -28], "1": [42, -22, 35] },
+    }[stance] ?? { "-1": [-29, -6, -31], "1": [35, -6, 31] };
+    for (const s of [-1, 1]) {
+      const [fx, fy, kx] = feet[String(s)], hx = s * 24;
+      const ky = bodyBot + LL * (stance === "jump" ? 0.48 : 0.54);
+      limbStroke(g, qc([hx, bodyBot - 10], [kx, ky], [fx, fy], 12), limb, limb * 0.92, legCol);
+      drawShoe(g, fx + s * 10, fy + 1, s, weight, o);
+    }
   }
   // backpack / long hair behind
   if (o.backpack) { P(g, sup(0, bodyTop + BH * 0.42, BW + 20, BH * 0.4, 3, 3)); fillLine(g, o.backpack, LW); }
@@ -2693,7 +2716,13 @@ const rickBody = (g, o, opts = {}) => {
   };
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (!front.has(pname(p))) drawArm(s, p, pr); });
   // body pill
-  const bcy = (bodyTop + bodyBot) / 2, pill = sup(0, bcy, BW, BH / 2, 3.4, 3.0).map(([x, y]) => [x * (1 + 0.16 * (y - bcy) / (BH / 2)), y]);
+  const bcy = (bodyTop + bodyBot) / 2;
+  const flare = shape.flare ?? 0.16, shoulder = shape.shoulder ?? 0;
+  const pill = sup(0, bcy, BW, BH / 2, 3.4, 3.0).map(([x, y]) => {
+    const t = (y - bcy) / (BH / 2);
+    const shoulderBulge = shoulder * Math.exp(-((t + 0.72) ** 2) / 0.08);
+    return [x * (1 + flare * t + shoulderBulge), y];
+  });
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
   const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.10)"); shg.addColorStop(0.55, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(30,15,40,0.22)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
@@ -2702,7 +2731,7 @@ const rickBody = (g, o, opts = {}) => {
   // head
   g.save(); if (headTilt) { g.translate(hcx, hcy + 90); g.rotate(headTilt * D2R); g.translate(-hcx, -(hcy + 90)); }
   if (HAIR_BEHIND[o.hairStyle] && !["hardhat", "pilot"].includes(o.hat)) HAIR_BEHIND[o.hairStyle](g, hcx, hcy, o);
-  const hp = sup(hcx, hcy, 112, 84, 2.5, 2.15, 80);
+  const hp = sup(hcx, hcy, headW, headH, 2.5, 2.15, 80);
   softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 6.6 * weight, 0.45, Math.PI * 0.5, FC);
   if (o.beard) { const bc = o.beard, top = hcy + 62;
     const bp = [[hcx - 72, top - 18], ...qc([hcx - 72, top - 18], [hcx - 92, top + 70], [hcx - 40, top + 104]), ...qc([hcx - 40, top + 104], [hcx - 20, top + 92], [hcx, top + 118]), ...qc([hcx, top + 118], [hcx + 20, top + 92], [hcx + 40, top + 104]), ...qc([hcx + 40, top + 104], [hcx + 92, top + 70], [hcx + 72, top - 18]), ...qc([hcx + 72, top - 18], [hcx, top + 20], [hcx - 72, top - 18])];
