@@ -4182,7 +4182,7 @@ print('e8: deleted', _scatter_del, 'twiggy scatter_shrub clumps')
 _shrub_del = 0
 for _o in list(S.objects):
     try:
-        _is_sh = _o.name.startswith(('shrub_01', 'shrub_02'))
+        _is_sh = _o.name.startswith(('shrub_01', 'shrub_02', 'potted_plant_02'))
     except Exception:
         continue
     if _is_sh:
@@ -4234,6 +4234,7 @@ def _bush8(cx, cz, s=1.0, seed=0):
 _bush8(-5.5, -7.5, 1.25, 1)  # centre-left behind actors (was shrub_01)
 _bush8(5.5, -8, 1.2, 2)      # centre-right behind actors (was shrub_02)
 _bush8(-8.5, 5.0, 0.9, 3)    # foreground-left shrub spot
+_bush8(-2.8, -6.5, 0.85, 4)  # centre gap behind actors (cheer twiggy spot)
 print('e8: built full-green canopies over shrub spots (core blobs + dense cards)')
 
 # facade row warm lift: plaster walls + mansards read teal-dark in sunset
@@ -4257,8 +4258,8 @@ try:
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
             _node.inputs[4].default_value = (1.01, 1.0, 0.99, 1.0)   # Lift warm
-            _node.inputs[6].default_value = (1.015, 1.0, 0.985, 1.0)  # Gamma warm
-            _node.inputs[8].default_value = (1.03, 1.0, 0.96, 1.0)   # Gain warm
+            _node.inputs[6].default_value = (1.005, 1.0, 0.995, 1.0)  # Gamma warm
+            _node.inputs[8].default_value = (1.015, 1.0, 0.975, 1.0)  # Gain warm
         if _node.bl_idname == 'CompositorNodeHueSat':
             _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
