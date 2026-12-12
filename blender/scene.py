@@ -4265,7 +4265,7 @@ try:
         if _node.bl_idname == 'CompositorNodeColorBalance':
             _node.inputs[4].default_value = (0.99, 1.0, 1.015, 1.0)   # Lift slate-shadow (spec #1E283B)
             _node.inputs[6].default_value = (1.002, 1.0, 0.998, 1.0)  # Gamma mid
-            _node.inputs[8].default_value = (1.005, 1.0, 0.992, 1.0)  # Gain mid
+            _node.inputs[8].default_value = (1.01, 1.0, 0.985, 1.0)   # Gain warm
         if _node.bl_idname == 'CompositorNodeHueSat':
             _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
@@ -4279,11 +4279,11 @@ def apply_shot_light(sid):
     if sid in ('hero', 'cheer'):
         S.view_settings.exposure = 0.44 if sid == 'hero' else 0.92
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.32
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.36
     else:
         S.view_settings.exposure = 0.28
         if 'hs' in _GRADE7:
-            _GRADE7['hs'].inputs['Saturation'].default_value = 1.28
+            _GRADE7['hs'].inputs['Saturation'].default_value = 1.32
 print('e8: exposure hero 0.34 / cheer 0.80 / day 0.20, HS sat 1.20/1.18 armed')
 
 # ================= 4. SPEC (Gemini Ricks Clips spec, Dec 12): applied now ======
@@ -4308,13 +4308,13 @@ try:
         if _node.bl_idname == 'NodeGroupOutput':
             _out_node = _node
     _gl = _ng7.nodes.new('CompositorNodeGlare')
-    for _attr, _val in (('glare_type', 'FOG_GLOW'), ('threshold', 1.2),
-                        ('mix', 0.2), ('size', 7)):
+    for _attr, _val in (('glare_type', 'FOG_GLOW'), ('threshold', 1.4),
+                        ('mix', -0.85), ('size', 7)):
         try:
             setattr(_gl, _attr, _val)
         except Exception:
             pass
-    for _inp, _val in (('Threshold', 1.2), ('Mix', 0.2)):
+    for _inp, _val in (('Threshold', 1.4), ('Mix', -0.85)):
         if _inp in _gl.inputs:
             try:
                 _gl.inputs[_inp].default_value = _val
@@ -4324,7 +4324,7 @@ try:
         _ng7.links.remove(_ln)
     _ng7.links.new(_cb_node.outputs['Image'], _gl.inputs[0])
     _ng7.links.new(_gl.outputs[0], _out_node.inputs[0])
-    print('e8 spec: compositor Fog Glow bloom armed (thresh 1.2 mix 0.2)')
+    print('e8 spec: Fog Glow bloom thresh1.4 mix-0.85 (Blender mix -1=orig,0=equal; spec 0.15-0.25 frac)')
 except Exception as _e:
     print('e8 WARN bloom failed (grade direct):', _e)
     try:
