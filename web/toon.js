@@ -2615,6 +2615,12 @@ const PROPS = {
 // ---------- the character ----------
 // o: { kid, top, pants, shoes, outfit, tie, shirt, trim, hat, hatCol, band, hair, hairStyle, glasses, beard, moustache, goatee, backpack, sash, print, patch, laurel }
 // opts: { pose: "stand"|"sit", expr, look, L, R, propL, propR, lean, headTilt, flip }
+// v16 shoe: sole line, toe cap, heel notch, lace ticks (sneaker stripe if pale)
+const drawShoe = (g, x, y, s, weight, o) => { const c = o.shoes ?? FC, w = weight;
+  ell(g, x, y, 15 * w, 7.5 * w, c, 0);
+  line(g, qc([x - 14 * w, y + 4.5 * w], [x, y + 8 * w], [x + 15 * w, y + 3.5 * w]), 2.6 * w, "rgba(246,241,230,0.85)");
+  line(g, qc([x + s * 6 * w, y - 6 * w], [x + s * 11 * w, y - 2 * w], [x + s * 13 * w, y + 3 * w]), 2.2 * w, mulc(c === FC ? "#4a3a34" : c, 1.45));
+  for (let i = 0; i < 3; i++) line(g, [[x - s * (2 + i * 4) * w, y - 6.5 * w], [x - s * (0 + i * 4) * w, y - 3 * w]], 1.9 * w, "rgba(246,241,230,0.75)"); };
 const rickBody = (g, o, opts = {}) => {
   const { pose = "stand", expr = "neutral", look = 0, L = "hang", R = "hang", propL = null, propR = null, headTilt = 0, weight = 1 } = opts;
   const kid = !!o.kid, BW = kid ? 80 : 88, BH = kid ? 205 : 240, LL = kid ? 150 : 190;
@@ -2624,10 +2630,10 @@ const rickBody = (g, o, opts = {}) => {
   const b = { cx: 0, x0: -BW, x1: BW, y0: bodyTop, y1: bodyBot, w: 2 * BW, h: BH };
   // legs
   if (pose === "sit") {
-    for (const s of [-1, 1]) { const hx = s * 22, kx = s * 30, ky = bodyBot + 8, fy = bodyBot + LL * 0.66; limbStroke(g, qc([hx, bodyBot - 10], [kx + s * 2, ky - 4], [kx, ky + 6], 6), limb, limb, legCol); limbStroke(g, qc([kx, ky + 6], [kx + s * 4, (ky + fy) / 2], [kx + s * 2, fy], 10), limb, limb * 0.92, legCol); ell(g, kx + s * 10, fy + 2, 14 * weight, 7 * weight, o.shoes ?? FC, 0); }
+    for (const s of [-1, 1]) { const hx = s * 22, kx = s * 30, ky = bodyBot + 8, fy = bodyBot + LL * 0.66; limbStroke(g, qc([hx, bodyBot - 10], [kx + s * 2, ky - 4], [kx, ky + 6], 6), limb, limb, legCol); limbStroke(g, qc([kx, ky + 6], [kx + s * 4, (ky + fy) / 2], [kx + s * 2, fy], 10), limb, limb * 0.92, legCol); drawShoe(g, kx + s * 10, fy + 2, s, weight, o); }
   } else {
     for (const s of [-1, 1]) { const ph = opts.walk == null ? 0 : Math.sin(2 * Math.PI * (opts.walk + (s > 0 ? 0.5 : 0))), up = Math.max(0, ph) * 34, sw = ph * 10;
-      const hx = s * 24, fx = hx + s * 2 + sw, fy = -6 - up; limbStroke(g, qc([hx, bodyBot - 10], [hx + s * 4 + sw * 0.5 + up * 0.4 * s, bodyBot + LL * 0.5 - up * 0.3], [fx, fy], 12), limb, limb * 0.92, legCol); ell(g, fx + s * 10, fy + 1, 14 * weight, 7 * weight, o.shoes ?? FC, 0); }
+      const hx = s * 24, fx = hx + s * 2 + sw, fy = -6 - up; limbStroke(g, qc([hx, bodyBot - 10], [hx + s * 4 + sw * 0.5 + up * 0.4 * s, bodyBot + LL * 0.5 - up * 0.3], [fx, fy], 12), limb, limb * 0.92, legCol); drawShoe(g, fx + s * 10, fy + 1, s, weight, o); }
   }
   // backpack / long hair behind
   if (o.backpack) { P(g, sup(0, bodyTop + BH * 0.42, BW + 20, BH * 0.4, 3, 3)); fillLine(g, o.backpack, LW); }
@@ -2704,6 +2710,113 @@ OUTFIT.dress = (g, b, o) => {
   g.fillStyle = mulc(c, 0.7); g.fillRect(b.x0 - 20, b.y0 + 108, b.w + 40, 14); line(g, [[b.x0 - 20, b.y0 + 108], [b.x1 + 20, b.y0 + 108]], 2.5); line(g, [[b.x0 - 20, b.y0 + 122], [b.x1 + 20, b.y0 + 122]], 2.5);
   for (let i = -2; i <= 2; i++) line(g, [[b.cx + i * 22, b.y0 + 130], [b.cx + i * 30, b.y1 + 10]], 2.2, mulc(c, 0.72));
 };
+// ---------- v16 costume detail: ref-style graphic trim (buttons, straps,
+// collar V, hem bands, stitch, folds, patterns) on the 4 cast outfits ----------
+const foldLines = (g, b, c, yA = 30, yB = null) => { const y1 = yB ?? b.h - 24;
+  for (const s of [-1, 1]) for (const [dx, w, a] of [[62, 3.2, 0.5], [44, 2.4, 0.34], [24, 2, 0.22]]) {
+    g.save(); g.globalAlpha = a; line(g, qc([b.cx + s * dx, b.y0 + yA], [b.cx + s * (dx + 7), b.y0 + (yA + y1) / 2], [b.cx + s * (dx - 3), b.y0 + y1]), w, mulc(c, 0.62)); g.restore(); } };
+const stitch = (g, pts, col = "rgba(246,241,230,0.75)") => { g.save(); g.setLineDash([6, 5]); line(g, pts, 2.1, col); g.restore(); };
+const btn = (g, x, y, col = "#e5c158", r = 5) => { ell(g, x, y, r, r, col, 2.2); ell(g, x - r * 0.3, y - r * 0.3, r * 0.28, r * 0.28, "rgba(255,255,255,0.8)", 0); };
+const pantsDetail = (g, b, o) => { const pc = o.pants ?? "#3b3f52", py = b.y1 - 46;
+  g.fillStyle = mulc(pc, 0.78); g.fillRect(b.x0 - 20, py, b.w + 40, 15);
+  line(g, [[b.x0 - 20, py], [b.x1 + 20, py]], 3); line(g, [[b.x0 - 20, py + 15], [b.x1 + 20, py + 15]], 2.4);
+  P(g, [[b.cx - 11, py + 2], [b.cx + 11, py + 2], [b.cx + 11, py + 13], [b.cx - 11, py + 13]]); fillLine(g, "#c9a24e", 2.4);
+  P(g, [[b.cx - 5, py + 5], [b.cx + 5, py + 5], [b.cx + 5, py + 10], [b.cx - 5, py + 10]]); fillLine(g, mulc(pc, 0.78), 0);
+  for (const s of [-1, 1]) { g.fillStyle = mulc(pc, 0.7); g.fillRect(b.cx + s * 34 - 4, py - 2, 8, 19);
+    line(g, qc([b.cx + s * 58, py + 16], [b.cx + s * 52, py + 34], [b.cx + s * 34, py + 38]), 2.6, mulc(pc, 0.62));
+    g.save(); g.globalAlpha = 0.4; line(g, [[b.cx + s * 26, py + 20], [b.cx + s * 28, b.y1 + 14]], 2.2, mulc(pc, 0.6)); g.restore(); }
+  line(g, [[b.cx, py + 15], [b.cx, py + 34]], 2.4, mulc(pc, 0.62)); };
+OUTFIT.tee = (g, b, o) => { const c = o.top ?? "#46688c"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  // subtle fabric pinstripes
+  g.save(); g.globalAlpha = 0.055; for (let x = -80; x <= 80; x += 16) line(g, [[b.cx + x, b.y0 - 10], [b.cx + x * 1.08, b.y1 - 44]], 3, "#ffffff"); g.restore();
+  foldLines(g, b, c, 44, b.h - 56);
+  // collar ribbing (double band)
+  P(g, [...qc([b.cx - 30, b.y0 - 8], [b.cx, b.y0 + 26], [b.cx + 30, b.y0 - 8]), ...qc([b.cx + 30, b.y0 - 8], [b.cx, b.y0 + 8], [b.cx - 30, b.y0 - 8])]); fillLine(g, mulc(c, 0.78), 3);
+  line(g, qc([b.cx - 30, b.y0 - 2], [b.cx, b.y0 + 19], [b.cx + 30, b.y0 - 2]), 2.2, mulc(c, 1.25));
+  // sleeve cuff bands at shoulders
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 58, b.y0 + 2], [b.cx + s * 96, b.y0 + 22], [b.cx + s * 94, b.y0 + 48], [b.cx + s * 56, b.y0 + 30]]); fillLine(g, mulc(c, 0.84), 3);
+    stitch(g, [[b.cx + s * 60, b.y0 + 26], [b.cx + s * 93, b.y0 + 44]]); }
+  // chest pocket with flap + button
+  P(g, [[b.cx - 52, b.y0 + 66], [b.cx - 16, b.y0 + 66], [b.cx - 18, b.y0 + 104], [b.cx - 50, b.y0 + 104]]); fillLine(g, mulc(c, 0.9), 3);
+  P(g, [[b.cx - 54, b.y0 + 58], [b.cx - 14, b.y0 + 58], [b.cx - 16, b.y0 + 74], [b.cx - 52, b.y0 + 74]]); fillLine(g, mulc(c, 0.76), 3);
+  btn(g, b.cx - 34, b.y0 + 66, "#e8e2d4", 4.5);
+  // twin chest stripes (muted cream + rust) + hem stitch
+  g.fillStyle = "rgba(232,226,212,0.85)"; g.fillRect(b.x0 - 20, b.y0 + 128, b.w + 40, 7);
+  g.fillStyle = "rgba(168,84,58,0.8)"; g.fillRect(b.x0 - 20, b.y0 + 139, b.w + 40, 5);
+  stitch(g, [[b.x0 - 10, b.y1 - 56], [b.x1 + 10, b.y1 - 56]]);
+  g.fillStyle = o.pants ?? "#3b3f52"; g.fillRect(b.x0 - 20, b.y1 - 46, b.w + 40, 80); pantsDetail(g, b, o); };
+OUTFIT.vest = (g, b, o) => { const shirt = o.top ?? "#46617d", vest = "#c97a34";
+  g.fillStyle = shirt; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  // shirt placket + buttons down the centre strip the vest leaves open
+  g.fillStyle = mulc(shirt, 0.88); g.fillRect(b.cx - 13, b.y0 - 10, 26, b.h + 20);
+  line(g, [[b.cx - 13, b.y0 - 10], [b.cx - 13, b.y1 + 10]], 2.4, mulc(shirt, 0.66));
+  line(g, [[b.cx + 13, b.y0 - 10], [b.cx + 13, b.y1 + 10]], 2.4, mulc(shirt, 0.66));
+  for (const k of [34, 70, 106, 142, 178]) btn(g, b.cx, b.y0 + k, "#e8e2d4", 4.2);
+  // shirt collar V
+  for (const s of [-1, 1]) { P(g, [[b.cx, b.y0 + 16], [b.cx + s * 30, b.y0 - 8], [b.cx + s * 34, b.y0 + 12], [b.cx + s * 8, b.y0 + 30]]); fillLine(g, mulc(shirt, 1.18), 3); }
+  // vest panels with zipper teeth on inner edges
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 15, b.y0 - 20], [b.cx + s * 96, b.y0 - 20], [b.cx + s * 96, b.y1 + 20], [b.cx + s * 15, b.y1 + 20]]); fillLine(g, vest, 3);
+    for (let y = 6; y < b.h - 8; y += 11) line(g, [[b.cx + s * 15, b.y0 + y], [b.cx + s * 21, b.y0 + y + 4]], 2.6, "#8a8f96");
+    // chest pocket flap + snap
+    P(g, [[b.cx + s * 34, b.y0 + 52], [b.cx + s * 76, b.y0 + 52], [b.cx + s * 74, b.y0 + 72], [b.cx + s * 36, b.y0 + 72]]); fillLine(g, mulc(vest, 0.84), 3);
+    btn(g, b.cx + s * 55, b.y0 + 62, "#d8dde0", 4); }
+  foldLines(g, b, vest, 84, b.h - 30);
+  // reflective stripes + stitch
+  for (const y of [b.y0 + 100, b.y0 + 140]) { g.fillStyle = "#dfe6e8"; g.fillRect(b.x0 - 20, y, b.w + 40, 12);
+    line(g, [[b.x0 - 20, y], [b.x1 + 20, y]], 2); line(g, [[b.x0 - 20, y + 12], [b.x1 + 20, y + 12]], 2);
+    stitch(g, [[b.x0 - 10, y + 6], [b.x1 + 10, y + 6]], "rgba(90,90,90,0.55)"); }
+  // tool belt with pouches at the waist
+  const by = b.y1 - 34; g.fillStyle = "#5a3b26"; g.fillRect(b.x0 - 20, by, b.w + 40, 17);
+  line(g, [[b.x0 - 20, by], [b.x1 + 20, by]], 3); line(g, [[b.x0 - 20, by + 17], [b.x1 + 20, by + 17]], 3);
+  P(g, [[b.cx - 12, by + 2], [b.cx + 12, by + 2], [b.cx + 12, by + 15], [b.cx - 12, by + 15]]); fillLine(g, "#c9a24e", 2.6);
+  for (const s of [-1, 1]) { P(g, [[b.cx + s * 30, by + 4], [b.cx + s * 66, by + 4], [b.cx + s * 64, by + 40], [b.cx + s * 32, by + 40]]); fillLine(g, "#6e4a2e", 3);
+    P(g, [[b.cx + s * 30, by + 4], [b.cx + s * 66, by + 4], [b.cx + s * 65, by + 18], [b.cx + s * 31, by + 18]]); fillLine(g, "#7d5636", 2.6);
+    btn(g, b.cx + s * 48, by + 11, "#c9a24e", 3.6); } };
+OUTFIT.dress = (g, b, o) => { const c = o.top ?? "#7d4473"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  // subtle polka pattern
+  g.save(); g.globalAlpha = 0.16; for (let r = 0; r < 7; r++) for (let i = -3; i <= 3; i++)
+    ell(g, b.cx + i * 27 + (r % 2) * 13, b.y0 + 34 + r * 30, 4.6, 4.6, "#f6e8f0", 0); g.restore();
+  foldLines(g, b, c, 40, b.h - 26);
+  // white collar, gold buttons
+  for (const s of [-1, 1]) { P(g, [[b.cx, b.y0 + 8], [b.cx + s * 42, b.y0 - 8], [b.cx + s * 32, b.y0 + 28]]); fillLine(g, "#f6f1e6", 3);
+    line(g, [[b.cx + s * 6, b.y0 + 8], [b.cx + s * 34, b.y0 - 2]], 2, "#d8cdb8"); }
+  for (const k of [48, 78]) btn(g, b.cx, b.y0 + k, "#e5c158", 5);
+  // sleeve caps
+  for (const s of [-1, 1]) { P(g, [...qc([b.cx + s * 52, b.y0 + 4], [b.cx + s * 98, b.y0 + 10], [b.cx + s * 94, b.y0 + 44]), ...qc([b.cx + s * 94, b.y0 + 44], [b.cx + s * 70, b.y0 + 34], [b.cx + s * 54, b.y0 + 30])]); fillLine(g, mulc(c, 0.86), 3); }
+  // waist sash + side bow
+  g.fillStyle = mulc(c, 0.66); g.fillRect(b.x0 - 20, b.y0 + 106, b.w + 40, 16);
+  line(g, [[b.x0 - 20, b.y0 + 106], [b.x1 + 20, b.y0 + 106]], 2.6); line(g, [[b.x0 - 20, b.y0 + 122], [b.x1 + 20, b.y0 + 122]], 2.6);
+  stitch(g, [[b.x0 - 10, b.y0 + 114], [b.x1 + 10, b.y0 + 114]]);
+  for (const s of [-1, 1]) { P(g, [[b.cx + 44, b.y0 + 114], [b.cx + 44 + s * 26, b.y0 + 100], [b.cx + 44 + s * 28, b.y0 + 128]]); fillLine(g, mulc(c, 0.74), 2.8); }
+  ell(g, b.cx + 44, b.y0 + 114, 7, 7, mulc(c, 0.6), 2.8);
+  // skirt pleats + hem trim band
+  for (let i = -3; i <= 3; i++) line(g, qc([b.cx + i * 20, b.y0 + 130], [b.cx + i * 26, b.y0 + 180], [b.cx + i * 31, b.y1 - 16]), 2.4, mulc(c, 0.68));
+  g.fillStyle = "rgba(246,241,230,0.9)"; g.fillRect(b.x0 - 20, b.y1 - 22, b.w + 40, 9);
+  line(g, [[b.x0 - 20, b.y1 - 22], [b.x1 + 20, b.y1 - 22]], 2.6); stitch(g, [[b.x0 - 10, b.y1 - 27], [b.x1 + 10, b.y1 - 27]]); };
+OUTFIT.hoodie = (g, b, o) => { const c = o.top ?? "#35755a"; g.fillStyle = c; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
+  g.save(); g.globalAlpha = 0.045; for (let x = -72; x <= 72; x += 14) line(g, [[b.cx + x, b.y0 - 10], [b.cx + x * 1.08, b.y1]], 3, "#ffffff"); g.restore();
+  foldLines(g, b, c, 48, b.h - 30);
+  // hood roll + lining
+  P(g, sup(b.cx, b.y0 + 2, 54, 22, 2, 2)); fillLine(g, mulc(c, 0.82), 3);
+  P(g, sup(b.cx, b.y0 + 4, 38, 14, 2, 2)); fillLine(g, mulc(c, 1.22), 2.6);
+  // centre zip with teeth + pull
+  line(g, [[b.cx, b.y0 + 16], [b.cx, b.y1 + 6]], 3.4, mulc(c, 0.6));
+  for (let y = 22; y < b.h - 6; y += 10) { line(g, [[b.cx - 5, b.y0 + y], [b.cx, b.y0 + y + 3]], 2.4, "#c8ccd0"); line(g, [[b.cx + 5, b.y0 + y], [b.cx, b.y0 + y + 3]], 2.4, "#c8ccd0"); }
+  P(g, [[b.cx - 5, b.y0 + 30], [b.cx + 5, b.y0 + 30], [b.cx + 4, b.y0 + 46], [b.cx - 4, b.y0 + 46]]); fillLine(g, "#d8dde0", 2.4);
+  // drawstrings with aglets
+  for (const s of [-1, 1]) { line(g, qc([b.cx + s * 15, b.y0 + 20], [b.cx + s * 19, b.y0 + 44], [b.cx + s * 16, b.y0 + 66]), 3.4, "#f0ead8");
+    ell(g, b.cx + s * 16, b.y0 + 70, 3.6, 5.5, "#c9a24e", 2); }
+  // chest stripe print
+  g.fillStyle = "rgba(240,234,216,0.85)"; g.fillRect(b.x0 - 20, b.y0 + 92, b.w + 40, 8);
+  g.fillStyle = "rgba(217,164,65,0.85)"; g.fillRect(b.x0 - 20, b.y0 + 104, b.w + 40, 5);
+  // kangaroo pocket: openings + stitch
+  P(g, [[b.cx - 46, b.y0 + 138], [b.cx + 46, b.y0 + 138], [b.cx + 54, b.y0 + 186], [b.cx - 54, b.y0 + 186]]); fillLine(g, mulc(c, 0.9), 3);
+  for (const s of [-1, 1]) line(g, [[b.cx + s * 46, b.y0 + 138], [b.cx + s * 34, b.y0 + 162]], 3, mulc(c, 0.62));
+  stitch(g, [[b.cx - 40, b.y0 + 145], [b.cx + 40, b.y0 + 145], [b.cx + 47, b.y0 + 179], [b.cx - 47, b.y0 + 179], [b.cx - 40, b.y0 + 145]]);
+  // hem ribbing
+  g.fillStyle = mulc(c, 0.8); g.fillRect(b.x0 - 20, b.y1 - 16, b.w + 40, 20);
+  line(g, [[b.x0 - 20, b.y1 - 16], [b.x1 + 20, b.y1 - 16]], 2.6);
+  for (let x = -84; x <= 84; x += 12) line(g, [[b.cx + x, b.y1 - 14], [b.cx + x, b.y1 + 2]], 2, mulc(c, 0.62)); };
 HATS.flatcap = (g, cx, cy, o) => { const c = o.hatCol ?? "#6b5a48"; g.save(); g.translate(cx, cy - 12); g.rotate(-5 * D2R);
   const top = [[-84, -62], ...qc([-84, -62], [-92, -128], [10, -126]), ...qc([10, -126], [104, -120], [96, -62]), ...qc([96, -62], [10, -74], [-84, -62])];
   softShade(g, top, 0, -100, 95, c, mulc(c, 0.7)); clip(g, top, () => { for (let i = -5; i <= 5; i++) line(g, [[i * 18, -130], [i * 20, -60]], 1.6, mulc(c, 0.8)); });

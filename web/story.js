@@ -117,10 +117,12 @@ const gest = (f, seed, a, b, per = 28) => {
 };
 const leanAt = (f, seed, amp = 2) => Math.round(Math.sin((f + seed) * 0.21) * amp / 2) * 2;
 // costume accents into spec 55-75% saturation (dress was 43%, tee 57%, hoodie 56%)
-const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#e8a33d', top: '#46617d', pants: '#3b3f52', shoes: '#2b211c' };
-const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#b03a34', top: '#3a5f8a', pants: '#3b3f52' };
-const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#8a3a7d' };
-const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#2f5f8a', top: '#2e7d5b', pants: '#3b3f52' };
+// v16: muted costume palette (ref close-ups) + shoe colours; card-level
+// saturation calibration lives in blender/parts/e_cards_cam_v16.py
+const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#dd9a3e', top: '#4a627a', pants: '#3b3f52', shoes: '#3a2a20' };
+const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#a83c36', top: '#46688c', pants: '#3d4258', shoes: '#4a3426' };
+const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#7d4473', shoes: '#5a2e3a' };
+const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#ddd6c6' };
 // group layout tightened so nobody crops at MS edges: ta | kid(front) | eng | tb
 const P = { eng: [0.55, GROUND, 2.55], ta: [-1.05, GROUND, 3.05], tb: [1.35, GROUND, 3.05], kid: [-0.05, GROUND, 4.25] };
 export const actorsAt = (f, T, sid) => {
