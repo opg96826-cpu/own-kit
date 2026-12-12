@@ -2,6 +2,10 @@
 
 This pack contains the complete asset set for the Ricks-Clips-style Blender 3D Shorts pipeline (Eiffel Tower / Paris plaza scene, 1080x1920, EEVEE): 7 HDRIs, 20 PBR texture sets, and 30 glTF 3D models, all downloaded as CC0 public-domain assets from Poly Haven (polyhaven.com). Downloaded 2026-12-11, total 279 files, 0.58 GB, stored under ~/workspace/ricks-clips-style/own-kit/assets/. Every requested slug existed at download time — zero substitutions were made (except the 4 heavy trees listed below).
 
+## v6 world-first round (Dec 12, 2026)
+
+- **No new external assets.** Paris skyline (3 rows, 22 blocks + dome/spire), zinc mansard roofs/dormers, balconies, deep window reveals, dentilled cornices, pilasters/quoins and extra plane trees are all procedural Blender geometry (`blender/parts/e6_realism.py`) using existing Poly Haven CC0 textures (stone_tiles, brick_wall_02, island_tree_01 leaves, bark_platanus). Horizon haze is a world-shader camera-ray gradient; kiara HDRI still lights the scene and supplies the sun disc.
+
 ## v2 realism upgrade (Dec 11, 2026)
 
 - **Hero trees — FOUND high-poly** (Poly Haven CC0, glTF 2k, full poly kept, instanced):
