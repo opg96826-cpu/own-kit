@@ -200,10 +200,10 @@ def apply_shot_light(sid):
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.38
                 _GRADE7['hs'].inputs['Value'].default_value = 1.07
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (0.995, 1.0, 1.0, 1.0)
+                _CB10.inputs[8].default_value = (1.03, 1.0, 0.97, 1.0)
                 _CB10.inputs[6].default_value = (0.997, 1.0, 1.003, 1.0)
                 _CB10.inputs[4].default_value = (1.005, 1.0, 0.995, 1.0)
-            fill.data.color = (1.0, 0.80, 0.60)
+            fill.data.color = (1.0, 0.78, 0.56)
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 32.0
         elif sid == 'hero':     # +0.233/0.523 -> ~+0.20/0.47, disc kept
@@ -211,10 +211,10 @@ def apply_shot_light(sid):
                 _GRADE7['hs'].inputs['Saturation'].default_value = 1.47
                 _GRADE7['hs'].inputs['Value'].default_value = 1.05
             if _CB10 is not None:
-                _CB10.inputs[8].default_value = (0.992, 1.0, 1.002, 1.0)
+                _CB10.inputs[8].default_value = (1.015, 1.0, 0.985, 1.0)
                 _CB10.inputs[6].default_value = (0.996, 1.0, 1.004, 1.0)
                 _CB10.inputs[4].default_value = (1.0, 1.0, 1.0, 1.0)
-            fill.data.color = (1.0, 0.83, 0.65)
+            fill.data.color = (1.0, 0.82, 0.62)
             if _BOUNCE10 is not None:
                 _BOUNCE10.data.energy = 26.0
         elif sid == 'heat':     # +0.199 already at cluster; sat/val settle
