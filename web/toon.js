@@ -2520,6 +2520,9 @@ const FACES = {
   wow:       { eyes: ["ring", "ring"], brows: [[-13, -10, 9], [-13, -10, 9]], mouth: "open" },
   determined:{ eyes: ["half", "half"], brows: [[10, -5, 1], [10, -5, 1]],   mouth: "flat" },
   dizzy:     { eyes: ["chev", "dash"], brows: [[-4, 3, 3], [3, -4, 3]],    mouth: "squiggle", sweat: true },
+  // v21 beat variety (same type)
+  glee:      { eyes: ["happy", "happy"], brows: [[-8, -6, 10], [-8, -6, 10]], mouth: "open" },
+  unimpressed:{ eyes: ["half", "half"], brows: [[-2, 4, 2], [6, -4, 3]],   mouth: "smirk" },
 };
 const RMOUTH = {
   small: (g, x, y) => line(g, [[x - 9, y + 2], [x + 9, y + 2]], 6.5, FC),
@@ -2659,8 +2662,13 @@ const rickBody = (g, o, opts = {}) => {
     mouth: (s) => [sh(s), [s * (BW + 34), bodyTop + 90], [s * 40, hcy + 46]],
     cross: (s) => [sh(s), [s * (BW + 10), bodyTop + 110], [-s * 26, bodyTop + 96]],
     thumb: (s) => [sh(s), [s * (BW + 44), bodyTop + 80], [s * (BW + 70), bodyTop + 34]],
+    // v21 gesture range: shrug / open-palm present / fist pump / clasp
+    shrug: (s) => [sh(s), [s * (BW + 56), bodyTop + 96], [s * (BW + 66), bodyTop + 44]],
+    present: (s) => [sh(s), [s * (BW + 40), bodyTop + 108], [s * (BW + 58), bodyTop + 128]],
+    fist: (s) => [sh(s), [s * (BW + 52), bodyTop + 6], [s * (BW + 44), bodyTop - 74]],
+    clasp: (s) => [sh(s), [s * (BW + 16), bodyTop + 122], [s * 12, bodyTop + 138]],
   };
-  const front = new Set(["hold", "chin", "mouth", "cross"]);
+  const front = new Set(["hold", "chin", "mouth", "cross", "present", "clasp", "shrug"]);
   const armPts = (s, pose) => { if (pose && typeof pose === 'object') { const A = (ARM[pose.a] ?? ARM.hang)(s), B = (ARM[pose.b] ?? ARM.hang)(s), t = pose.t; return A.map((p, i) => [p[0] + (B[i][0] - p[0]) * t, p[1] + (B[i][1] - p[1]) * t]); } return (ARM[pose] ?? ARM.hang)(s); };
   const pname = (p) => (p && typeof p === 'object' ? (p.t < 0.5 ? p.a : p.b) : p);
   const drawArm = (s, pose0, prop) => {
@@ -2676,6 +2684,11 @@ const rickBody = (g, o, opts = {}) => {
       line(g, [[h[0] - s * 5, h[1] + 4], [h[0] - s * 11, h[1] + 9]], 4, FC); }
     else if (pose === "up" || pose === "wave") {
       for (const dx of [-7, 0, 7]) line(g, [[h[0] + dx * weight, h[1] - 6 * weight], [h[0] + dx * 1.25 * weight, h[1] - 15 * weight]], 4.2, FC); }
+    else if (pose === "fist") { ell(g, h[0], h[1] - 4, 12 * weight, 11 * weight, FC, 0);
+      line(g, [[h[0] - 8, h[1] - 8], [h[0] + 8, h[1] - 8]], 3.6, "rgba(248,246,242,0.35)"); }
+    else if (pose === "present" || pose === "shrug") {
+      ell(g, h[0], h[1], 11 * weight, 9 * weight, FC, 0);
+      for (const dx of [-8, -3, 3, 8]) line(g, [[h[0] + dx * weight, h[1] - 5 * weight], [h[0] + dx * 1.3 * weight, h[1] - 14 * weight]], 3.8, FC); }
     else { line(g, [[h[0] + s * 5, h[1] + 5], [h[0] + s * 11, h[1] + 10]], 4, FC); }
   };
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (!front.has(pname(p))) drawArm(s, p, pr); });
@@ -2684,13 +2697,13 @@ const rickBody = (g, o, opts = {}) => {
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
   const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.10)"); shg.addColorStop(0.55, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(30,15,40,0.22)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
-  inkRing(g, pill, 6 * weight, 0.35, Math.PI * 0.5, FC);
+  inkRing(g, pill, 6.6 * weight, 0.45, Math.PI * 0.5, FC); // v21 hand-inked weight/variation
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (front.has(pname(p))) drawArm(s, p, pr); });
   // head
   g.save(); if (headTilt) { g.translate(hcx, hcy + 90); g.rotate(headTilt * D2R); g.translate(-hcx, -(hcy + 90)); }
   if (HAIR_BEHIND[o.hairStyle] && !["hardhat", "pilot"].includes(o.hat)) HAIR_BEHIND[o.hairStyle](g, hcx, hcy, o);
   const hp = sup(hcx, hcy, 112, 84, 2.5, 2.15, 80);
-  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 6 * weight, 0.35, Math.PI * 0.5, FC);
+  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 6.6 * weight, 0.45, Math.PI * 0.5, FC);
   if (o.beard) { const bc = o.beard, top = hcy + 62;
     const bp = [[hcx - 72, top - 18], ...qc([hcx - 72, top - 18], [hcx - 92, top + 70], [hcx - 40, top + 104]), ...qc([hcx - 40, top + 104], [hcx - 20, top + 92], [hcx, top + 118]), ...qc([hcx, top + 118], [hcx + 20, top + 92], [hcx + 40, top + 104]), ...qc([hcx + 40, top + 104], [hcx + 92, top + 70], [hcx + 72, top - 18]), ...qc([hcx + 72, top - 18], [hcx, top + 20], [hcx - 72, top - 18])];
     softShade(g, bp, hcx, top + 40, 90, bc, mulc(bc, 0.82)); inkRing(g, bp, 9 * weight, 0.3, Math.PI * 0.5, FC);
@@ -2762,6 +2775,12 @@ OUTFIT.tee = (g, b, o) => { const c = o.top ?? "#46688c"; g.fillStyle = c; g.fil
   g.fillStyle = "rgba(232,226,212,0.85)"; g.fillRect(b.x0 - 20, b.y0 + 128, b.w + 40, 7);
   g.fillStyle = "rgba(168,84,58,0.8)"; g.fillRect(b.x0 - 20, b.y0 + 139, b.w + 40, 5);
   stitch(g, [[b.x0 - 10, b.y1 - 56], [b.x1 + 10, b.y1 - 56]]);
+  // v21 suspenders with brass clips (ref costume accent, muted)
+  for (const s of [-1, 1]) { g.fillStyle = "#4a3428"; g.fillRect(b.cx + s * 44 - 6, b.y0 + 6, 12, b.h - 52);
+    line(g, [[b.cx + s * 44 - 6, b.y0 + 6], [b.cx + s * 44 - 6, b.y1 - 46]], 2.2);
+    line(g, [[b.cx + s * 44 + 6, b.y0 + 6], [b.cx + s * 44 + 6, b.y1 - 46]], 2.2);
+    stitch(g, [[b.cx + s * 44, b.y0 + 12], [b.cx + s * 44, b.y1 - 52]], "rgba(232,226,212,0.5)");
+    P(g, [[b.cx + s * 44 - 8, b.y1 - 64], [b.cx + s * 44 + 8, b.y1 - 64], [b.cx + s * 44 + 8, b.y1 - 50], [b.cx + s * 44 - 8, b.y1 - 50]]); fillLine(g, "#c9a24e", 2.2); }
   g.fillStyle = o.pants ?? "#3b3f52"; g.fillRect(b.x0 - 20, b.y1 - 46, b.w + 40, 80); pantsDetail(g, b, o); };
 OUTFIT.vest = (g, b, o) => { const shirt = o.top ?? "#46617d", vest = "#c97a34";
   g.fillStyle = shirt; g.fillRect(b.x0 - 20, b.y0 - 20, b.w + 40, b.h + 40);
@@ -2805,6 +2824,9 @@ OUTFIT.dress = (g, b, o) => { const c = o.top ?? "#7d4473"; g.fillStyle = c; g.f
   for (const s of [-1, 1]) { P(g, [[b.cx, b.y0 + 8], [b.cx + s * 42, b.y0 - 8], [b.cx + s * 32, b.y0 + 28]]); fillLine(g, "#f6f1e6", 3);
     line(g, [[b.cx + s * 6, b.y0 + 8], [b.cx + s * 34, b.y0 - 2]], 2, "#d8cdb8"); }
   for (const k of [48, 78]) btn(g, b.cx, b.y0 + k, "#e5c158", 5);
+  // v21 neck scarf knot (muted cream, ref accent)
+  P(g, [[b.cx - 16, b.y0 + 14], [b.cx + 16, b.y0 + 14], [b.cx + 6, b.y0 + 44], [b.cx - 4, b.y0 + 44]]); fillLine(g, "#e8dcc0", 2.6);
+  ell(g, b.cx + 1, b.y0 + 18, 8, 7, "#d8c8a4", 2.6);
   // sleeve caps
   for (const s of [-1, 1]) { P(g, [...qc([b.cx + s * 52, b.y0 + 4], [b.cx + s * 98, b.y0 + 10], [b.cx + s * 94, b.y0 + 44]), ...qc([b.cx + s * 94, b.y0 + 44], [b.cx + s * 70, b.y0 + 34], [b.cx + s * 54, b.y0 + 30])]); fillLine(g, mulc(c, 0.86), 3); }
   // waist sash + side bow
