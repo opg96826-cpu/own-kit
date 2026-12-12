@@ -468,9 +468,9 @@ print('e8: warm emission lift on', len(_fac_mats), 'facade wall mats + mansards'
 try:
     for _node in _ng7.nodes:
         if _node.bl_idname == 'CompositorNodeColorBalance':
-            _node.inputs[4].default_value = (1.01, 1.0, 0.99, 1.0)   # Lift warm
-            _node.inputs[6].default_value = (1.005, 1.0, 0.995, 1.0)  # Gamma warm
-            _node.inputs[8].default_value = (1.015, 1.0, 0.975, 1.0)  # Gain warm
+            _node.inputs[4].default_value = (0.995, 1.0, 1.005, 1.0)  # Lift cool-trim
+            _node.inputs[6].default_value = (1.0, 1.0, 1.005, 1.0)    # Gamma cool-trim
+            _node.inputs[8].default_value = (0.995, 1.0, 1.01, 1.0)   # Gain cool-trim
         if _node.bl_idname == 'CompositorNodeHueSat':
             _node.inputs['Value'].default_value = 1.12
     print('e8: compositor warm grade neutralised, HS value 1.10')
