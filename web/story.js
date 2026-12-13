@@ -66,8 +66,8 @@ const CAMS = {
     { f: 254, pos: [4.4, 2.9, 16.8], look: [0.1, 5.2, -6], fov: 46 },
   ],
   cheer: [ // MS slow push (was group truck); internal beats carry pacing
-    { f: 255, pos: [2.3, 1.9, 11.1], look: [0.28, 1.38, 2.9], fov: 40 },
-    { f: 314, pos: [2.15, 1.85, 10.4], look: [0.28, 1.38, 2.9], fov: 40 },
+    { f: 255, pos: [2.3, 1.9, 11.1], look: [0.28, 1.38, 2.9], fov: 42 },
+    { f: 314, pos: [2.15, 1.85, 10.4], look: [0.28, 1.38, 2.9], fov: 42 },
   ],
 };
 export const camAt = (f, sid) => {

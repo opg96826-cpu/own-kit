@@ -108,19 +108,19 @@ def apply_shot_light(sid):
             # v25 batch sat 0.444 vs corpus 0.457; +0.06 lift
             # (cheer 0.458 vs cluster 0.470 gets +0.05)
             _GRADE7['hs'].inputs['Saturation'].default_value += \
-                0.05 if sid == 'cheer' else 0.06
+                -0.02 if sid == 'cheer' else 0.06
         if _CB10 is not None:
             if sid == 'heat':    # warmth +0.250 -> ~+0.20 settle
-                for _idx, _mul in ((8, (0.945, 1.0, 1.065, 1.0)),
-                                   (6, (0.970, 1.0, 1.035, 1.0)),
-                                   (4, (0.988, 1.0, 1.014, 1.0))):
+                for _idx, _mul in ((8, (0.972, 1.0, 1.033, 1.0)),
+                                   (6, (0.985, 1.0, 1.018, 1.0)),
+                                   (4, (0.994, 1.0, 1.007, 1.0))):
                     _cur = _CB10.inputs[_idx].default_value
                     _CB10.inputs[_idx].default_value = tuple(
                         _cur[_j] * _mul[_j] for _j in range(4))
             elif sid == 'cheer':  # warmth +0.184 -> cluster +0.197
-                for _idx, _mul in ((8, (1.028, 1.0, 0.972, 1.0)),
-                                   (6, (1.012, 1.0, 0.988, 1.0)),
-                                   (4, (1.005, 1.0, 0.995, 1.0))):
+                for _idx, _mul in ((8, (1.014, 1.0, 0.986, 1.0)),
+                                   (6, (1.006, 1.0, 0.994, 1.0)),
+                                   (4, (1.003, 1.0, 0.998, 1.0))):
                     _cur = _CB10.inputs[_idx].default_value
                     _CB10.inputs[_idx].default_value = tuple(
                         _cur[_j] * _mul[_j] for _j in range(4))
