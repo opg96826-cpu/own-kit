@@ -464,4 +464,4 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 - No new assets (279 unchanged), cards unchanged (862). Camera/pacing: story.js MS look recentered to 50K head centroid (x0.50/y0.42), cheer fov 43->45, punch beats earlier; frames.json patched (230). blender/parts/e_cards_cam_v33.py: rim micro. Grade + captions EXACT untouched.
 
 ## v34 (Dec 13, 2026) — PUSH TO 9.9 round 11
-- No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v34.py: hook-only warm CB (warmth +0.037->~+0.06), sat trim non-cheer (0.459->0.457), rim micro. Pacing: 2nd punch beat heat f150/hero f240 (story.js + frames.json 58 patched). Captions timing EXACT untouched.
+- No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v34.py: hook-only warm CB (warmth +0.037->~+0.06), sat trim non-cheer (0.459->0.457), rim micro. Pacing: 2nd punch beat heat f150/hero f240 (story.js + frames.json 58 patched). Captions timing EXACT untouched. v34.1 Tiny Hourglass supplement: puffy clouds, bg crowd, costume hem bands + form shading (cards re-exported 862). v34.2 proof fixes: cloud warm self-light, sat compensation.
