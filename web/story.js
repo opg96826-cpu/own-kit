@@ -122,10 +122,10 @@ const leanAt = (f, seed, amp = 2) => Math.round(Math.sin((f + seed) * 0.21) * am
 // saturation calibration lives in blender/parts/e_cards_cam_v16.py
 // v22 silhouette variety within the locked type: engineer broad-shouldered,
 // tourist A narrower/taller, tourist B stronger dress flare, kid compact.
-const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#dd9a3e', top: '#4a627a', pants: '#3b3f52', shoes: '#3a2a20', shape: { w: 1.05, h: 0.99, legs: 0.99, flare: 0.12, shoulder: 0.055, headW: 110, headH: 86 } };
-const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#a83c36', top: '#46688c', pants: '#3d4258', shoes: '#4a3426', shape: { w: 0.94, h: 1.03, legs: 1.03, flare: 0.13, shoulder: -0.015, headW: 114, headH: 82 } };
-const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#7d4473', shoes: '#5a2e3a', shape: { w: 0.99, h: 1.0, legs: 1.0, flare: 0.25, shoulder: 0.01, headW: 116, headH: 83 } };
-const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#b65a42', shape: { w: 1.02, h: 0.98, legs: 1.0, flare: 0.18, shoulder: 0.02, headW: 112, headH: 85 } };
+const ENGINEER = { outfit: 'vest', hat: 'hardhat', hatCol: '#dd9a3e', top: '#4a627a', pants: '#3b3f52', shoes: '#3a2a20', shape: { w: 1.05, h: 0.99, legs: 0.99, flare: 0.12, shoulder: 0.055, headW: 124, headH: 78 } };
+const TOURIST_A = { outfit: 'tee', hat: 'cap', hatCol: '#a83c36', top: '#46688c', pants: '#3d4258', shoes: '#4a3426', shape: { w: 0.94, h: 1.03, legs: 1.03, flare: 0.13, shoulder: -0.015, headW: 127, headH: 76 } };
+const TOURIST_B = { outfit: 'dress', hat: 'boater', top: '#7d4473', shoes: '#5a2e3a', shape: { w: 0.99, h: 1.0, legs: 1.0, flare: 0.25, shoulder: 0.01, headW: 129, headH: 77 } };
+const KID = { kid: true, outfit: 'hoodie', hat: 'beanie', hatCol: '#35648c', top: '#35755a', pants: '#3b3f52', shoes: '#b65a42', shape: { w: 1.02, h: 0.98, legs: 1.0, flare: 0.18, shoulder: 0.02, headW: 125, headH: 77 } };
 // v17 group spread: a touch more separation so faces/bodies do not merge,
 // while staying inside MS edges: ta | kid(front) | eng | tb
 const P = { eng: [0.78, GROUND, 2.55], ta: [-1.24, GROUND, 3.05], tb: [1.6, GROUND, 3.05], kid: [0.2, GROUND, 4.25] }; // v18 spread: kid right + eng/tb out, ta slight out — faces clear of kid in hook/heat

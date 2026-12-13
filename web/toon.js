@@ -2637,12 +2637,12 @@ const PROPS = {
 // opts: { pose: "stand"|"sit", expr, look, L, R, propL, propR, lean, headTilt, flip }
 // v20 shoe: bigger grounded read at frame size (was 16.5x8.2, read as
 // specks); ink outline + chunky sole + toe cap + laces, same type.
-const drawShoe = (g, x, y, s, weight, o) => { const c = o.shoes ?? FC, w = weight;
-  ell(g, x, y, 20 * w, 9.8 * w, c, 3.2 * w);
-  line(g, qc([x - 18 * w, y + 5.2 * w], [x, y + 10 * w], [x + 19 * w, y + 4.2 * w]), 4.2 * w, "rgba(246,241,230,0.95)");
+const drawShoe = (g, x, y, s, weight, o) => { const c = mulc(o.shoes ?? FC, 0.62), w = weight;
+  ell(g, x, y, 19 * w, 9.2 * w, c, 3.2 * w);
+  line(g, qc([x - 17 * w, y + 5.2 * w], [x, y + 9.4 * w], [x + 18 * w, y + 4.2 * w]), 3 * w, "rgba(246,241,230,0.45)");
   line(g, qc([x + s * 7 * w, y - 7.5 * w], [x + s * 14 * w, y - 3 * w], [x + s * 16 * w, y + 3.5 * w]), 2.6 * w, mulc(c === FC ? "#4a3a34" : c, 1.5));
   ell(g, x + s * 13 * w, y - 1 * w, 5.5 * w, 4 * w, mulc(c === FC ? "#4a3a34" : c, 1.35), 0);
-  for (let i = 0; i < 3; i++) line(g, [[x - s * (3 + i * 4.5) * w, y - 7.5 * w], [x - s * (0.5 + i * 4.5) * w, y - 3.5 * w]], 2.2 * w, "rgba(246,241,230,0.85)"); };
+  for (let i = 0; i < 2; i++) line(g, [[x - s * (3 + i * 4.5) * w, y - 7 * w], [x - s * (0.5 + i * 4.5) * w, y - 3.5 * w]], 2 * w, "rgba(246,241,230,0.4)"); };
 const rickBody = (g, o, opts = {}) => {
   const { pose = "stand", expr = "neutral", look = 0, L = "hang", R = "hang", propL = null, propR = null, headTilt = 0, weight = 1 } = opts;
   const kid = !!o.kid, shape = o.shape ?? {};
@@ -2741,20 +2741,21 @@ const rickBody = (g, o, opts = {}) => {
     return [x * (1 + flare * t + shoulderBulge), y];
   });
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
-  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.10)"); shg.addColorStop(0.55, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(30,15,40,0.22)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
+  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.13)"); shg.addColorStop(0.5, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(26,12,36,0.34)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
+  const shv = g.createLinearGradient(0, bodyTop, 0, bodyBot); shv.addColorStop(0, "rgba(255,255,255,0.07)"); shv.addColorStop(0.72, "rgba(0,0,0,0)"); shv.addColorStop(1, "rgba(20,10,28,0.26)"); g.fillStyle = shv; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
-  inkRing(g, pill, 6.6 * weight, 0.45, Math.PI * 0.5, FC); // v21 hand-inked weight/variation
+  inkRing(g, pill, 8.4 * weight, 0.45, Math.PI * 0.5, FC); // v24 ref-bold ink
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (front.has(pname(p))) drawArm(s, p, pr); });
   // head
   g.save(); if (headTilt) { g.translate(hcx, hcy + 90); g.rotate(headTilt * D2R); g.translate(-hcx, -(hcy + 90)); }
   if (HAIR_BEHIND[o.hairStyle] && !["hardhat", "pilot"].includes(o.hat)) HAIR_BEHIND[o.hairStyle](g, hcx, hcy, o);
   const hp = sup(hcx, hcy, headW, headH, 2.5, 2.15, 80);
-  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 6.6 * weight, 0.45, Math.PI * 0.5, FC);
+  softShade(g, hp, hcx, hcy, 100, HEAD, HEAD_SH); inkRing(g, hp, 8.4 * weight, 0.45, Math.PI * 0.5, FC);
   if (o.beard) { const bc = o.beard, top = hcy + 62;
     const bp = [[hcx - 72, top - 18], ...qc([hcx - 72, top - 18], [hcx - 92, top + 70], [hcx - 40, top + 104]), ...qc([hcx - 40, top + 104], [hcx - 20, top + 92], [hcx, top + 118]), ...qc([hcx, top + 118], [hcx + 20, top + 92], [hcx + 40, top + 104]), ...qc([hcx + 40, top + 104], [hcx + 92, top + 70], [hcx + 72, top - 18]), ...qc([hcx + 72, top - 18], [hcx, top + 20], [hcx - 72, top - 18])];
     softShade(g, bp, hcx, top + 40, 90, bc, mulc(bc, 0.82)); inkRing(g, bp, 9 * weight, 0.3, Math.PI * 0.5, FC);
     for (const dx of [-36, -12, 12, 36]) line(g, qc([hcx + dx, top + 34], [hcx + dx * 1.15, top + 62], [hcx + dx * 0.9, top + 88]), 3, mulc(bc, 0.78)); }
-  g.save(); g.translate(hcx, hcy + 6); g.scale(0.94, 0.94); g.translate(-hcx, -(hcy + 6));
+  g.save(); g.translate(hcx, hcy + 14); g.scale(0.87, 0.87); g.translate(-hcx, -(hcy + 14));
   face(g, hcx, hcy, expr, look, { blink: opts.blink, lookY: opts.lookY, talk: opts.talk, moustache: o.moustache, goatee: o.goatee, browCol: o.beard && o.hairStyle === "bald" ? "#9a958c" : LINE });
   g.restore();
   
@@ -2762,7 +2763,7 @@ const rickBody = (g, o, opts = {}) => {
   else if (o.glasses === "aviator") { for (const s of [-1, 1]) { P(g, [[hcx + s * 6, hcy - 4], [hcx + s * 54, hcy - 6], [hcx + s * 50, hcy + 20], [hcx + s * 30, hcy + 28], [hcx + s * 10, hcy + 16]]); fillLine(g, "#2a2f3a", 3.5); } line(g, [[hcx - 6, hcy - 2], [hcx + 6, hcy - 2]], 3.5); }
   else if (o.glasses === "round") { for (const s of [-1, 1]) ell(g, hcx + s * 30, hcy + 10, 20, 18, "rgba(255,255,255,0.25)", 4); line(g, [[hcx - 10, hcy + 8], [hcx + 10, hcy + 8]], 4); }
   const hk = o.hat ?? o.hairStyle ?? (o.hair ? "hair" : null);
-  const FIT = { cap: [4, 1], fedora: [20, 0.9], hardhat: [16, 0.84], straw: [20, 0.95], pilot: [8, 0.86], beanie: [14, 0.84], tophat: [14, 0.95], hair: [0, 1], bun: [0, 1], long: [0, 1], pigtails: [0, 1], spiky: [0, 1], curly: [0, 1] };
+  const FIT = { cap: [2, 1.13], fedora: [18, 1.02], hardhat: [12, 0.96], straw: [18, 1.07], pilot: [6, 0.98], beanie: [10, 0.97], tophat: [12, 1.07], hair: [0, 1.1], bun: [0, 1.1], long: [0, 1.1], pigtails: [0, 1.1], spiky: [0, 1.1], curly: [0, 1.1] }; // v24 wider bean head
   if (hk && HATS[hk]) { const [dy, sx] = FIT[hk] ?? [0, 1]; g.save(); g.translate(hcx, hcy - dy); g.scale(sx, 1); HATS[hk](g, 0, 0, o); g.restore(); }
   if (o.laurel) HATS.laurel(g, hcx, hcy, o);
   if (propL === "pipe" || propR === "pipe") PROPS.pipe(g, hcx + 30, hcy + 30);
