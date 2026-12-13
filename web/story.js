@@ -90,6 +90,9 @@ export const camAt = (f, sid) => {
   const PUNCH2 = { hook: [38, 1], aerial: [92, 1], heat: [150, 1], diagram: [188, 0.8], hero: [240, 1], cheer: [296, 1] }; // v37 pacing: 2nd beat every shot
   const P2 = PUNCH2[S.id];
   if (P2 && f > P2[0]) c.fov = q(c.fov - P2[1] * smooth((f - P2[0]) / 6));
+  const PUNCH3 = { hook: [44, 0.6], aerial: [98, 0.6], heat: [165, 0.6], hero: [206, 0.6], cheer: [306, 0.6] }; // v41 pacing: 3rd micro beat, gaps <=~1s
+  const P3 = PUNCH3[S.id];
+  if (P3 && f > P3[0]) c.fov = q(c.fov - P3[1] * smooth((f - P3[0]) / 6));
   if (f >= 288 && f < 295) { const d = f - 288, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag
   return c;
 };
