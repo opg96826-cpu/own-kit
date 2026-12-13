@@ -22,8 +22,8 @@ for gi, g in enumerate(groups):
     start = words[g[0]]['s']
     # end at next card start (gapless within phrase) else last word end + 0.35 hold, capped before next start
     nxt = words[groups[gi+1][0]]['s'] if gi+1 < len(groups) else None
-    end = words[g[-1]]['e'] + 0.22
-    if nxt is not None: end = min(end, nxt)
+    # v31: gapless presence (50K: captions 99.3% frames) - hold to next card
+    end = nxt if nxt is not None else words[g[-1]]['e'] + 0.35
     if end <= start: end = start + 0.2
     text = ' '.join(words[i]['w'] for i in g)
     lines.append(f"Dialogue: 0,{ts(start)},{ts(end)},W,,0,0,0,,{{\\pos(540,1421)}}{text}")
