@@ -7759,16 +7759,16 @@ _dark24 = mat_toon('#2c2620', 0.9)
 _leaf24 = mat_toon('#33502e', 0.95)
 
 # overhanging branch top-left / top-right corners (hook/cheer cams)
-for _sx, _sz in ((-4.6, 7.6), (4.9, 7.4)):
-    _beam12((_sx - 1.6, 3.6, _sz), (_sx + 0.6, 3.15, _sz - 0.3), 0.07,
+for _sx, _sz in ((-5.4, 7.8), (5.7, 7.6)):  # v24.1 proof: hero blob -> higher/further/smaller
+    _beam12((_sx - 1.6, 4.7, _sz), (_sx + 0.6, 4.3, _sz - 0.3), 0.05,
             _dark24, name='v24_fg_branch')
-    for _k in range(16):
-        _sphere12('v24_fg_leaf', R24.uniform(0.16, 0.3), _leaf24,
+    for _k in range(10):
+        _sphere12('v24_fg_leaf', R24.uniform(0.1, 0.18), _leaf24,
                   (_sx + R24.uniform(-1.5, 0.7),
-                   R24.uniform(2.95, 3.65),
+                   R24.uniform(4.15, 4.75),
                    _sz + R24.uniform(-0.4, 0.25)),
                   scale=(1.25, 0.75, 1.0))
-    _bump24('fg_branch', 17)
+    _bump24('fg_branch', 11)
 
 # midground haze veils behind actors, in front of facades:
 # very low alpha warm/cool planes = aerial perspective depth.
