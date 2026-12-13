@@ -7772,7 +7772,7 @@ for _sx, _sz in ((-4.6, 7.6), (4.9, 7.4)):
 
 # midground haze veils behind actors, in front of facades:
 # very low alpha warm/cool planes = aerial perspective depth.
-for _hz, _hc, _ha in ((-4.6, '#e8c9a0', 0.05), (-7.8, '#d8c4ae', 0.07)):
+for _hz, _hc, _ha in ((-4.6, '#e8d8c0', 0.016), (-7.8, '#d8d0c4', 0.024)):  # v24.1 proof: 0.05/0.07 washed facades, sat 0.456->0.428
     _m = mat_fade(_hc)
     set_alpha(_m, _ha)
     _o = _plane12('v24_haze', (26, 7.5), _m, (0, 2.6, _hz))
