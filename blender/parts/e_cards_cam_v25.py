@@ -181,7 +181,7 @@ def apply_shot_light(sid):
         # (0.465 vs cluster 0.470) gets a touch only.
         if 'hs' in _GRADE7:
             _GRADE7['hs'].inputs['Saturation'].default_value += \
-                0.06 if sid == 'cheer' else 0.11  # v25.1 proof sat -0.032
+                0.10 if sid == 'cheer' else 0.17  # v25.2 batch sat 0.430 vs corpus 0.457
     except Exception as _e:
         print('e25 WARN rim/sat apply failed:', _e)
 
