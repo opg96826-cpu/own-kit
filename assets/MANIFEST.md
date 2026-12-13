@@ -474,3 +474,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v37 (Dec 13, 2026) — PUSH TO 9.9 round 14
 - No new assets (279 unchanged), cards unchanged (862). Lighting/camera/pacing micro-push: web/story.js 2nd punch beat in every shot (hook f38, aerial f92, diagram f188, cheer f296; frames.json fov patched 47), blender/parts/e_cards_cam_v37.py rim x1.02 + festoon glow x1.06 + plaza lamp row (4, sightline edges). Grade EXACT untouched, captions timing EXACT untouched.
+
+## v38 (Dec 13, 2026) — PUSH TO 9.9 round 15
+- No new assets (279 unchanged), cards unchanged (862). Atmosphere/world micro: blender/parts/e_cards_cam_v38.py 90 emissive dust motes in sun sightlines, edge planters (4) + crates (3) framing sightlines, rim x1.01. Grade EXACT untouched, captions timing EXACT untouched.
