@@ -450,3 +450,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v29 (Dec 13, 2026) — PUSH TO 9.9 round 6
 - No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v29.py: grade sat +0.055 non-cheer/+0.020 cheer to corpus 0.457, heat warmth +0.152->~+0.19, wide +0.006->~+0.03 (hook/hero/cheer warmth held); facade lit windows + mullion crosses, chimney smoke wisps, plaza sheen; day rim up, contact shadows grounded. Camera fov hook/heat 44->45, cheer 42->43 (uncrop group edges; story.js + frames.json 170 patched). Captions outline 8->9, shadow 2->3.
+
+## v30 (Dec 13, 2026) — PUSH TO 9.9 round 7
+- No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v30.py: hero warmth +0.214->~+0.20 cool CB, batch sat 0.461->0.457 trim; sightline density (42 awning valances, 6 cafe tables, crates/barrels foreground), festoon/lit-window glow up, sunset rim up. Pacing punch-ins diagram f180 + cheer f285 (story.js + frames.json 29 patched).
