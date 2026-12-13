@@ -483,3 +483,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v40 (Dec 13, 2026) — PUSH TO 9.9 round 17
 - No new assets (279 unchanged), cards unchanged (862). Micro: blender/parts/e_cards_cam_v40.py festoon bulb strings (54 warm emissive bulbs, bg sightlines), cafe awning scallop trim (25), pigeons (9, plaza edges), lamp hanging baskets (4). Grade EXACT untouched, captions timing EXACT untouched.
+
+## v41 (Dec 13, 2026) — PUSH TO 9.9 round 18
+- No new assets (279 unchanged), cards unchanged (862). Camera/captions/pacing micro: 3rd punch beat/shot (story.js PUNCH3 + frames.json fov -0.6 smooth 6f f44/98/165/206/306), caption outline 9->10 + shadow alpha &H73->&H66 (timing/words/position EXACT), hex aperture blades (e_cards_cam_v41.py). Grade EXACT untouched.
