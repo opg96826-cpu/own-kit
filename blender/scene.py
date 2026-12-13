@@ -8671,7 +8671,7 @@ sys.stdout.flush()
 
 R31 = random.Random(20261231)
 E31_COUNTS = {}
-def _bump31(c, n=1): E31_COUNTS[c] = E31_COUNTS[c] + n
+def _bump31(c, n=1): E31_COUNTS[c] = E31_COUNTS.get(c, 0) + n
 
 # ---- 1. CHARACTER/CAMERA micro: rim all shots, contact shadow ----
 try:
