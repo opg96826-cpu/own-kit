@@ -9039,13 +9039,15 @@ try:
                       (_x, 0.56 * _h + 0.225, _z), scale=(1.32, 0.42, 0.95))
         E36_COUNTS['crowd_left'] = E36_COUNTS.get('crowd_left', 0) + 1
 
+    # v36.1: proof1 left flank at x<=-3.9 was out of frame; move into
+    # the visible left sightline, peeking left of / between cast pairs
     _spots36 = []
-    for _i36 in range(4):    # near left flank, open plaza sightline
-        _spots36.append((-5.05 + _i36 * 0.58, -1.55))
-    for _i36 in range(4):    # mid left flank, offset back
-        _spots36.append((-5.35 + _i36 * 0.58, -2.45))
-    for _i36 in range(3):    # far left, tower-flank gap
-        _spots36.append((-5.15 + _i36 * 0.62, -3.35))
+    for _i36 in range(4):    # left of cast, mid-ground
+        _spots36.append((-3.55 + _i36 * 0.52, -2.30))
+    for _i36 in range(4):    # back row offset, tower-flank gap
+        _spots36.append((-3.80 + _i36 * 0.52, -3.10))
+    for _i36 in range(3):    # centre-left gap behind cast pairs
+        _spots36.append((-2.05 + _i36 * 0.52, -3.45))
     for _i36, (_x36, _z36) in enumerate(_spots36):
         _figure36(_x36 + _R36.uniform(-0.10, 0.10),
                   _z36 + _R36.uniform(-0.14, 0.14), _i36)
