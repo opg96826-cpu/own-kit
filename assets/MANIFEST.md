@@ -441,3 +441,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v26 (Dec 13, 2026) — PUSH TO 9.9 round 3
 - No new assets (279 unchanged). blender/parts/e_cards_cam_v26.py: grade sat lift toward corpus 0.457, heat warmth settle +0.250->~+0.20, cheer warmth to cluster +0.197, left canopy leaf cards deepened (darker clones), facade string courses/rain streaks/chimney pots, plaza cracks/puddles/paper bits, card costume saturation 0.83->0.88. Captions: hold 0.28->0.22s (mean ~0.44s vs measured median 0.43s), outline 8 + shadow 2. Camera fov variety (hook/heat 44, aerial 52, cheer 40; push-in held), frames.json patched to match. Cards unchanged (862).
+
+## v27 (Dec 13, 2026) — PUSH TO 9.9 round 4
+- No new assets (279 unchanged), cards unchanged (862). Pacing: web/story.js camAt internal reframe punch-ins (hook f25, aerial f78, heat f135, hero f225; beat <=2.5s), frames.json fov patched (108 frames); captions holds >0.70s trimmed (mean 0.45->0.43s = measured median). blender/parts/e_cards_cam_v27.py: foliage deepened (1481 cards, diagram tree), grade sat +0.015 non-cheer to corpus 0.457, heat warmth +0.221->~+0.20, wide warmed, rim up (hero 1.06/cheer 1.12), sightline planters/benches.

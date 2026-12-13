@@ -82,6 +82,11 @@ export const camAt = (f, sid) => {
     c = { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll || 0, b.roll || 0, t) };
   }
   c.roll = c.roll || 0; // v14: no roll oscillation (reference translation ~0)
+  // v27 pacing: internal reframe beats (punch-in, held) so a visual beat
+  // lands <=2.5s apart inside long shots (50K: ASL 4.05s, beats <=2.5s).
+  const PUNCH = { hook: [25, 3], aerial: [78, 3.5], heat: [135, 3], hero: [225, 2.5] };
+  const P = PUNCH[S.id];
+  if (P && f > P[0]) c.fov = q(c.fov - P[1] * smooth((f - P[0]) / 6));
   if (f >= 288 && f < 295) { const d = f - 288, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag
   return c;
 };
