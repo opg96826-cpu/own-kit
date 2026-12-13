@@ -102,7 +102,8 @@ export const worldAt = (f) => {
   const S = shotAt(f);
   return { grow, heat: grow, thermo: grow, sunset: (S.sid === 'hero' || S.sid === 'cheer') ? 1 : 0 };
 };
-const blinkAt = (f, seed) => { const per = 52 + (seed * 17) % 31, ph = (f + seed * 13) % per; return ph < 3 ? 1 : 0; };
+// v23 blink variety: shut 2f + half-lid 1f (closing/opening read)
+const blinkAt = (f, seed) => { const per = 52 + (seed * 17) % 31, ph = (f + seed * 13) % per; return ph < 2 ? 1 : ph < 3 ? 0.5 : 0; };
 const drawRick = (T, o, opts) => (p) => { const g = p.g; g.save(); g.translate(300, 975); g.scale(1.27, 1.27); T.rick(g, o, opts); g.restore(); };
 const R = (T, who, o, opts, pos, extra = {}) => ({ key: who + JSON.stringify(o) + JSON.stringify(opts), draw: drawRick(T, o, opts), x: pos[0], y: pos[1], z: pos[2], ...extra });
 // squash pop with stretch rebound: +q0 squash 2f, then -40% stretch 2f (10-15% impacts)
@@ -140,11 +141,11 @@ export const actorsAt = (f, T, sid) => {
       eng({ expr: f < 10 ? 'smirk' : f < 20 ? 'wink' : f < 32 ? 'grin' : f < 42 ? 'deadpan' : 'smirk', talk: (f % 6) < 3 ? 1 : 0,
         R: gest(f, 0, 'point', 'up'), L: gest(f, 7, 'hang', 'hip'), look: 0.4, stance: 'point', headTilt: f < 20 ? -4 : 3, squash: pop(f, 8, 0.13) || pop(f, 36, 0.12) },
         [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 12 ? 'deadpan' : f < 21 ? 'shock' : f < 33 ? 'unimpressed' : f < 43 ? 'smirk' : 'neutral', look: 0.6, headTilt: f < 21 ? -9 : 5,
+      ta({ expr: f < 12 ? 'deadpan' : f < 21 ? 'shock' : f < 33 ? 'unimpressed' : f < 43 ? 'smirk' : 'neutral', look: f < 21 ? 0.6 : -0.5, lookY: f < 33 ? -0.6 : 0, headTilt: f < 21 ? -9 : 5,
         L: gest(f, 3, 'shrug', 'wave'), R: gest(f, 10, 'shrug', 'present'), stance: 'step' }, [P.ta[0], idle(f, 4), P.ta[2]]);
-      tb({ expr: f < 14 ? 'neutral' : f < 23 ? 'smile' : f < 34 ? 'wink' : f < 44 ? 'deadpan' : 'smirk', look: 0.6, headTilt: f < 23 ? 7 : -5,
+      tb({ expr: f < 14 ? 'neutral' : f < 23 ? 'smile' : f < 34 ? 'wink' : f < 44 ? 'deadpan' : 'pleased', look: f < 34 ? 0.6 : -0.4, lookY: -0.4, headTilt: f < 23 ? 7 : -5,
         L: gest(f, 5, 'hang', 'wave'), R: gest(f, 12, 'hip', 'hang'), stance: 'toe' }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 11 ? 'wow' : f < 20 ? 'laugh' : f < 31 ? 'proud' : f < 41 ? 'deadpan' : 'wink', look: 0.5, stance: f < 20 ? undefined : 'wide', headTilt: f < 20 ? -6 : 8,
+      kid({ expr: f < 11 ? 'wow' : f < 20 ? 'laugh' : f < 31 ? 'proud' : f < 41 ? 'meh' : 'wink', look: f < 31 ? 0.5 : -0.6, lookY: f < 20 ? -0.8 : 0.3, stance: f < 20 ? undefined : 'wide', headTilt: f < 20 ? -6 : 8,
         walk: f < 20 ? Math.round((f / 9) * 8) / 8 : undefined,
         L: gest(f, 2, 'hang', 'up', 18), R: gest(f, 9, 'up', 'hang', 18), squash: pop(f, 21, 0.12) },
         [lerp(-0.02, P.kid[0], smooth(kw)), bobY(f, 2, 0.04, 9), P.kid[2]]);
@@ -153,7 +154,7 @@ export const actorsAt = (f, T, sid) => {
     case 'aerial': {
       eng({ expr: f < 64 ? 'smirk' : f < 77 ? 'deadpan' : f < 90 ? 'sly' : 'grin', R: gest(f, 0, 'up', 'point'), L: gest(f, 7, 'hip', 'hang'), look: 0.4, stance: 'wide', headTilt: -3, squash: pop(f, 82, 0.12) },
         [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 65 ? 'shock' : f < 78 ? 'neutral' : f < 91 ? 'smirk' : 'smile', look: 0.6, headTilt: f < 78 ? 8 : -7,
+      ta({ expr: f < 65 ? 'shock' : f < 78 ? 'neutral' : f < 91 ? 'sideeye' : 'pleased', look: f < 78 ? 0.6 : -0.7, lookY: -0.5, headTilt: f < 78 ? 8 : -7,
         L: gest(f, 3, 'wave', 'up'), R: gest(f, 10, 'up', 'hang'), stance: 'cross' }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 63 ? 'smile' : f < 76 ? 'deadpan' : f < 89 ? 'glee' : 'wink', look: 0.6, headTilt: f < 76 ? -8 : 6,
         L: gest(f, 5, 'present', 'wave'), R: gest(f, 12, 'present', 'up'), stance: 'step' }, [P.tb[0], idle(f, 8), P.tb[2]]);
@@ -166,11 +167,11 @@ export const actorsAt = (f, T, sid) => {
       eng({ expr: f < 119 ? 'think' : f < 133 ? 'strain' : f < 144 ? 'stern' : f < 155 ? 'grin' : 'smirk',
         L: gest(f, 4, 'hold', 'chin'), R: 'holdUp', propR: 'thermo', look: 0.3, stance: 'brace', headTilt: f < 133 ? 6 : -4, squash: pop(f, 133, 0.13) || pop(f, 156, 0.12) },
         [0.78, idle(f, 1), 2.6]);
-      ta({ expr: f < 121 ? 'nervous' : f < 135 ? 'shock' : f < 147 ? 'deadpan' : f < 158 ? 'smirk' : 'smile', look: 0.5, stance: 'wide', headTilt: f < 135 ? -10 : 4,
+      ta({ expr: f < 121 ? 'nervous' : f < 135 ? 'shock' : f < 147 ? 'meh' : f < 158 ? 'sideeye' : 'smile', look: f < 147 ? 0.5 : -0.5, lookY: 0.4, stance: 'wide', headTilt: f < 135 ? -10 : 4,
         L: gest(f, 0, 'wave', 'hang', 14), R: gest(f, 7, 'hang', 'wave', 14) }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 123 ? 'neutral' : f < 137 ? 'think' : f < 149 ? 'unimpressed' : f < 160 ? 'wink' : 'deadpan', look: 0.4, stance: 'cross', headTilt: f < 137 ? 9 : -6,
         L: gest(f, 5, 'chin', 'cross'), R: gest(f, 12, 'hip', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 120 ? 'neutral' : f < 134 ? 'dizzy' : f < 145 ? 'bored' : f < 156 ? 'wow' : 'deadpan', look: 0.4, stance: 'toe', headTilt: f < 134 ? -8 : 7,
+      kid({ expr: f < 120 ? 'neutral' : f < 134 ? 'dizzy' : f < 145 ? 'bored' : f < 156 ? 'curious' : 'meh', look: f < 134 ? 0.4 : -0.4, lookY: f < 145 ? 0.6 : -0.6, stance: 'toe', headTilt: f < 134 ? -8 : 7,
         L: gest(f, 2, 'hang', 'cross', 36), R: gest(f, 9, 'cross', 'hang', 36), squash: pop(f, 146, 0.12) },
         [-0.58, idle(f, 2), P.kid[2]]); // v18: kid further left in heat MS, eng at 0.78 — no occlusion from left cam
       break;
@@ -180,7 +181,7 @@ export const actorsAt = (f, T, sid) => {
       eng({ expr: f < 209 ? 'wow' : f < 222 ? 'nervous' : f < 235 ? 'determined' : f < 247 ? 'deadpan' : 'proud',
         L: f < 222 ? gest(f, 3, 'hang', 'mouth') : 'hip', R: f < 222 ? gest(f, 10, 'hang', 'mouth') : gest(f, 0, 'point', 'up'),
         look: f < 222 ? 0 : 0.4, stance: f < 222 ? 'brace' : 'point', headTilt: f < 222 ? -7 : 4, lean: leanAt(f, 1, 2), squash: pop(f, 202, 0.14) }, [P.eng[0], idle(f, 1), P.eng[2]]);
-      ta({ expr: f < 211 ? 'shock' : f < 224 ? 'nervous' : f < 237 ? 'deadpan' : f < 249 ? 'sleepy' : 'deadpan', look: 0.3, stance: 'step', headTilt: f < 224 ? 10 : -5,
+      ta({ expr: f < 211 ? 'shock' : f < 224 ? 'nervous' : f < 237 ? 'meh' : f < 249 ? 'sleepy' : 'sideeye', look: f < 224 ? 0.3 : -0.5, lookY: -0.7, stance: 'step', headTilt: f < 224 ? 10 : -5,
         L: gest(f, 3, 'mouth', 'hang'), R: gest(f, 10, 'hang', 'cross') }, [P.ta[0], idle(f, 4), P.ta[2]]);
       tb({ expr: f < 213 ? 'nervous' : f < 225 ? 'shock' : f < 238 ? 'stern' : f < 250 ? 'deadpan' : 'sleepy', look: 0.3, stance: 'wide', headTilt: f < 225 ? -9 : 6,
         L: gest(f, 5, 'hang', 'cross'), R: gest(f, 12, 'cross', 'hang') }, [P.tb[0], idle(f, 8), P.tb[2]]);
@@ -192,11 +193,11 @@ export const actorsAt = (f, T, sid) => {
     case 'cheer': { // ONE long shot, internal beats: deadpan -> stretch gag -> jump
       const stretch = (f >= 286 && f <= 294) ? q(-0.13 * Math.sin(Math.PI * (f - 286) / 8)) : 0;
       const jump = f >= 296;
-      eng({ expr: f < 267 ? 'deadpan' : f < 280 ? 'bored' : f < 295 ? 'determined' : f < 306 ? 'proud' : 'laugh',
+      eng({ expr: f < 267 ? 'deadpan' : f < 280 ? 'meh' : f < 295 ? 'determined' : f < 306 ? 'proud' : 'laugh',
         talk: f < 280 ? ((f % 6) < 3 ? 1 : 0) : 0,
         L: jump ? gest(f, 4, 'fist', 'wave', 20) : gest(f, 4, 'hang', 'hip', 36),
         R: jump ? gest(f, 11, 'wave', 'fist', 20) : gest(f, 6, 'hang', 'thumb', 36),
-        look: 0.4, stance: jump ? 'jump' : 'wide', headTilt: jump ? -6 : 5, lean: leanAt(f, 1, 4), squash: stretch || pop(f, 296, 0.14) || pop(f, 308, 0.12) },
+        look: jump ? 0.4 : -0.3, lookY: jump ? -0.6 : 0.2, stance: jump ? 'jump' : 'wide', headTilt: jump ? -6 : 5, lean: leanAt(f, 1, 4), squash: stretch || pop(f, 296, 0.14) || pop(f, 308, 0.12) },
         [P.eng[0], jump ? bobY(f, 1, 0.085, 13) : idle(f, 1), P.eng[2]]);
       ta({ expr: f < 268 ? 'sleepy' : f < 281 ? 'unimpressed' : f < 295 ? 'wow' : f < 306 ? 'glee' : 'proud',
         L: gest(f, 3, 'wave', 'up', 20), R: gest(f, 10, 'hip', 'wave', 20), look: 0.5, stance: jump ? 'jump' : 'step', headTilt: jump ? 8 : -7,
@@ -206,8 +207,8 @@ export const actorsAt = (f, T, sid) => {
         L: gest(f, 5, 'up', 'wave', 20), R: gest(f, 12, 'wave', 'up', 20), look: 0.5, stance: jump ? 'jump' : 'toe', headTilt: jump ? -8 : 7,
         squash: pop(f, 298, 0.12) || pop(f, 311, 0.13) },
         [P.tb[0], jump ? bobY(f, 5, 0.08, 13) : idle(f, 8), P.tb[2]]);
-      kid({ expr: f < 266 ? 'bored' : f < 279 ? 'deadpan' : f < 294 ? 'wow' : f < 305 ? 'laugh' : 'proud',
-        L: gest(f, 2, 'up', 'hang', 16), R: gest(f, 9, 'hang', 'up', 16), look: 0.5, stance: jump ? 'jump' : 'cross', headTilt: jump ? 10 : -6,
+      kid({ expr: f < 266 ? 'bored' : f < 279 ? 'deadpan' : f < 294 ? 'curious' : f < 305 ? 'laugh' : 'pleased',
+        L: gest(f, 2, 'up', 'hang', 16), R: gest(f, 9, 'hang', 'up', 16), look: jump ? 0.5 : -0.5, lookY: jump ? -0.8 : 0, stance: jump ? 'jump' : 'cross', headTilt: jump ? 10 : -6,
         squash: pop(f, 295, 0.15) || pop(f, 307, 0.13) },
         [P.kid[0], jump ? bobY(f, 2, 0.095, 11) : idle(f, 2), P.kid[2]]);
       break;

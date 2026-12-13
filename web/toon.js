@@ -2487,9 +2487,10 @@ const FC = "#2b1f1c";
 const EYES = {
   dot: (g, x, y) => ell(g, x, y, 6.5, 11, FC, 0),
   dash: (g, x, y) => line(g, [[x - 15, y], [x + 15, y]], 8, FC),
-  ring: (g, x, y) => { ell(g, x, y, 13.5, 14.5, "#fff", 4.5); ell(g, x, y, 4.5, 5.5, FC, 0); },
-  half: (g, x, y, s) => { g.save(); g.beginPath(); g.rect(x - 20, y - 2, 40, 30); g.clip(); ell(g, x, y - 1, 10, 11, FC, 0); g.restore(); line(g, [[x - 13, y - 2], [x + 13, y - 2]], 6, FC); },
-  smug: (g, x, y, s) => { g.save(); g.beginPath(); g.rect(x - 20, y, 40, 30); g.clip(); ell(g, x + 2, y + 1, 10, 9, FC, 0); g.restore(); line(g, qc([x - 14, y + 2], [x, y - 3], [x + 14, y + 1]), 6, FC); },
+  // v23 eye-direction: pupil rides toward the look target inside the eye
+  ring: (g, x, y, s, look = 0) => { ell(g, x, y, 13.5, 14.5, "#fff", 4.5); ell(g, x + look * 5, y + 1, 4.5, 5.5, FC, 0); },
+  half: (g, x, y, s, look = 0) => { g.save(); g.beginPath(); g.rect(x - 20, y - 2, 40, 30); g.clip(); ell(g, x + look * 4, y - 1, 10, 11, FC, 0); g.restore(); line(g, [[x - 13, y - 2], [x + 13, y - 2]], 6, FC); },
+  smug: (g, x, y, s, look = 0) => { g.save(); g.beginPath(); g.rect(x - 20, y, 40, 30); g.clip(); ell(g, x + 2 + look * 4, y + 1, 10, 9, FC, 0); g.restore(); line(g, qc([x - 14, y + 2], [x, y - 3], [x + 14, y + 1]), 6, FC); },
   happy: (g, x, y) => line(g, qc([x - 15, y + 5], [x, y - 11], [x + 15, y + 5]), 7.5, FC),
   wink: (g, x, y) => line(g, qc([x - 14, y - 2], [x, y + 8], [x + 14, y - 2]), 7.5, FC),
   chev: (g, x, y, s) => line(g, [[x + 13 * s, y - 10], [x - 11 * s, y], [x + 13 * s, y + 10]], 7.5, FC),
@@ -2523,6 +2524,11 @@ const FACES = {
   // v21 beat variety (same type)
   glee:      { eyes: ["happy", "happy"], brows: [[-8, -6, 10], [-8, -6, 10]], mouth: "open" },
   unimpressed:{ eyes: ["half", "half"], brows: [[-2, 4, 2], [6, -4, 3]],   mouth: "smirk" },
+  // v23 micro-variants (same type, deadpan-leaning)
+  sideeye:   { eyes: ["smug", "dot"],  brows: [[4, 0, 3], [-2, -4, 5]],   mouth: "flatTick" },
+  pleased:   { eyes: ["happy", "dot"], brows: [[-5, -3, 8], [-3, -1, 6]],  mouth: "smallSmile" },
+  meh:       { eyes: ["half", "half"], brows: [[2, 4, 2], [2, 4, 2]],     mouth: "flatTick" },
+  curious:   { eyes: ["ring", "dot"],  brows: [[-9, -6, 8], [-4, -2, 6]],  mouth: "oSmall" },
 };
 const RMOUTH = {
   small: (g, x, y) => line(g, [[x - 9, y + 2], [x + 9, y + 2]], 6.5, FC),
@@ -2533,6 +2539,10 @@ const RMOUTH = {
   frown: (g, x, y) => line(g, qc([x - 30, y + 18], [x, y - 12], [x + 30, y + 18]), 7.5, FC),
   tinyfrown: (g, x, y) => { P(g, [...qc([x - 12, y + 8], [x, y - 2], [x + 12, y + 8]), ...qc([x + 12, y + 8], [x, y + 4], [x - 12, y + 8])]); fillLine(g, FC, 5, FC); },
   o: (g, x, y) => ell(g, x, y + 8, 11, 13, FC, 0),
+  // v23 mouth micro-variants
+  smallSmile: (g, x, y) => line(g, qc([x - 17, y - 1], [x, y + 11], [x + 17, y - 1]), 6.5, FC),
+  flatTick: (g, x, y) => { line(g, [[x - 14, y + 3], [x + 11, y + 3]], 6.5, FC); line(g, [[x + 11, y + 3], [x + 16, y + 8]], 6, FC); },
+  oSmall: (g, x, y) => ell(g, x, y + 7, 6.5, 8, FC, 0),
   squiggle: (g, x, y) => { const p = []; for (let i = 0; i <= 10; i++) p.push([x - 10 + i * 2, y + 6 + 2.6 * Math.sin(i * 1.6)]); line(g, p, 4.5, FC); },
   grin: (g, x, y) => { const top = qc([x - 42, y - 6], [x, y + 2], [x + 42, y - 6], 18), bot = qc([x + 42, y - 6], [x, y + 42], [x - 42, y - 6], 18);
     P(g, [...top, ...bot]); fillLine(g, FC, 0);
@@ -2542,15 +2552,17 @@ const RMOUTH = {
     P(g, [...top, ...bot]); fillLine(g, FC, 0); g.save(); P(g, [...top, ...bot]); g.clip(); g.fillStyle = "#fff"; for (let i = -2; i <= 2; i++) g.fillRect(x + i * 12 - 5, y - 10, 10, 13); ell(g, x + 4, y + 34, 18, 10, "#d8566a", 0); g.restore(); P(g, [...top, ...bot]); fillLine(g, null, 6, FC); },
 };
 const face = (g, cx, cy, expr, look = 0, o = {}) => {
-  const F = FACES[expr] ?? FACES.neutral, ey = cy - 10, ex = 27, lx = look * 8;
+  const F = FACES[expr] ?? FACES.neutral, ey = cy - 10 + (o.lookY ?? 0) * 6, ex = 27, lx = look * 8;
   [-1, 1].forEach((s, i) => {
-    const ek = o.blink && !['dash', 'happy', 'chev', 'wink'].includes(F.eyes[i]) ? 'dash' : F.eyes[i];
-    EYES[ek](g, cx + s * ex + lx, ey, s);
+    // v23 blink variety: 1 = shut dash, 0.5 = half-lid closing/opening frame
+    const ek = o.blink >= 1 && !['dash', 'happy', 'chev', 'wink'].includes(F.eyes[i]) ? 'dash'
+      : o.blink > 0 && ['dot', 'ring'].includes(F.eyes[i]) ? 'half' : F.eyes[i];
+    EYES[ek](g, cx + s * ex + lx, ey, s, look);
     if (!o.noBrows) { const [di, dout, arch] = F.brows[i], by = ey - 38, a = [cx + s * 12 + lx, by + di], b = [cx + s * 46 + lx, by + dout];
       line(g, qc(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - arch], b), 7.5, o.browCol ?? FC); }
   });
   if (F.sweat) { P(g, [[cx + 62, cy - 52], [cx + 54, cy - 36], [cx + 62, cy - 28], [cx + 70, cy - 36]]); fillLine(g, "#8fd0f5", 3.5, FC); }
-  const mx = cx + lx * 0.6, my = cy + 28;
+  const mx = cx + lx * 0.6, my = cy + 28 + (o.lookY ?? 0) * 2;
   if (o.moustache) { for (const s of [-1, 1]) { P(g, [...qc([mx + s * 2, my - 12], [mx + s * 22, my - 18], [mx + s * 34, my - 2]), ...qc([mx + s * 34, my - 2], [mx + s * 38, my - 14], [mx + s * 30, my - 16]), [mx + s * 36, my - 12], ...qc([mx + s * 30, my - 6], [mx + s * 16, my - 4], [mx + s * 2, my - 4])]); fillLine(g, o.moustache, 3, FC); } }
   RMOUTH[o.talk ? (o.talk > 0.5 ? 'o' : 'small') : F.mouth](g, mx, my + (o.moustache ? 4 : 0));
   if (o.goatee) { P(g, [[mx - 9, my + 18], [mx + 9, my + 18], [mx + 5, my + 38], [mx, my + 44], [mx - 5, my + 38]]); fillLine(g, o.goatee, 3, FC); }
@@ -2712,7 +2724,12 @@ const rickBody = (g, o, opts = {}) => {
     else if (pose === "present" || pose === "shrug") {
       ell(g, h[0], h[1], 11 * weight, 9 * weight, FC, 0);
       for (const dx of [-8, -3, 3, 8]) line(g, [[h[0] + dx * weight, h[1] - 5 * weight], [h[0] + dx * 1.3 * weight, h[1] - 14 * weight]], 3.8, FC); }
-    else { line(g, [[h[0] + s * 5, h[1] + 5], [h[0] + s * 11, h[1] + 10]], 4, FC); }
+    else if (pose === "clasp" || pose === "hold" || pose === "chin" || pose === "mouth" || pose === "cross") {
+      // v23 finger separation ticks read on the mitten at MS
+      for (const dx of [-5, 0, 5]) line(g, [[h[0] + dx * weight, h[1] - 7 * weight], [h[0] + dx * 1.15 * weight, h[1] + 2 * weight]], 2.6, "rgba(248,246,242,0.4)");
+      line(g, [[h[0] + s * 6, h[1] + 4], [h[0] + s * 12, h[1] + 9]], 4, FC); }
+    else { line(g, [[h[0] + s * 5, h[1] + 5], [h[0] + s * 11, h[1] + 10]], 4, FC);
+      for (const dx of [-4, 1]) line(g, [[h[0] + dx * weight, h[1] + 3 * weight], [h[0] + dx * weight, h[1] + 9 * weight]], 2.6, "rgba(248,246,242,0.38)"); }
   };
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (!front.has(pname(p))) drawArm(s, p, pr); });
   // body pill
@@ -2738,7 +2755,7 @@ const rickBody = (g, o, opts = {}) => {
     softShade(g, bp, hcx, top + 40, 90, bc, mulc(bc, 0.82)); inkRing(g, bp, 9 * weight, 0.3, Math.PI * 0.5, FC);
     for (const dx of [-36, -12, 12, 36]) line(g, qc([hcx + dx, top + 34], [hcx + dx * 1.15, top + 62], [hcx + dx * 0.9, top + 88]), 3, mulc(bc, 0.78)); }
   g.save(); g.translate(hcx, hcy + 6); g.scale(0.94, 0.94); g.translate(-hcx, -(hcy + 6));
-  face(g, hcx, hcy, expr, look, { blink: opts.blink, talk: opts.talk, moustache: o.moustache, goatee: o.goatee, browCol: o.beard && o.hairStyle === "bald" ? "#9a958c" : LINE });
+  face(g, hcx, hcy, expr, look, { blink: opts.blink, lookY: opts.lookY, talk: opts.talk, moustache: o.moustache, goatee: o.goatee, browCol: o.beard && o.hairStyle === "bald" ? "#9a958c" : LINE });
   g.restore();
   
   if (o.glasses === "goggles") { line(g, [[hcx - 100, hcy + 6], [hcx + 100, hcy + 6]], 9, "#3b3f52"); for (const s of [-1, 1]) ell(g, hcx + s * 30, hcy + 10, 22, 20, "rgba(190,232,255,0.55)", 5); }
@@ -2770,7 +2787,9 @@ OUTFIT.dress = (g, b, o) => {
 // collar V, hem bands, stitch, folds, patterns) on the 4 cast outfits ----------
 const foldLines = (g, b, c, yA = 30, yB = null) => { const y1 = yB ?? b.h - 24;
   for (const s of [-1, 1]) for (const [dx, w, a] of [[62, 3.2, 0.5], [44, 2.4, 0.34], [24, 2, 0.22]]) {
-    g.save(); g.globalAlpha = a; line(g, qc([b.cx + s * dx, b.y0 + yA], [b.cx + s * (dx + 7), b.y0 + (yA + y1) / 2], [b.cx + s * (dx - 3), b.y0 + y1]), w, mulc(c, 0.62)); g.restore(); } };
+    g.save(); g.globalAlpha = a; line(g, qc([b.cx + s * dx, b.y0 + yA], [b.cx + s * (dx + 7), b.y0 + (yA + y1) / 2], [b.cx + s * (dx - 3), b.y0 + y1]), w, mulc(c, 0.62)); g.restore();
+    // v23 crease highlight beside each shadow fold (cloth reads folded, not striped)
+    g.save(); g.globalAlpha = a * 0.55; line(g, qc([b.cx + s * (dx - 5), b.y0 + yA + 4], [b.cx + s * (dx + 2), b.y0 + (yA + y1) / 2], [b.cx + s * (dx - 8), b.y0 + y1 - 4]), w * 0.8, mulc(c, 1.3)); g.restore(); } };
 const stitch = (g, pts, col = "rgba(246,241,230,0.75)") => { g.save(); g.setLineDash([6, 5]); line(g, pts, 2.1, col); g.restore(); };
 const btn = (g, x, y, col = "#e5c158", r = 5) => { ell(g, x, y, r, r, col, 2.2); ell(g, x - r * 0.3, y - r * 0.3, r * 0.28, r * 0.28, "rgba(255,255,255,0.8)", 0); };
 const pantsDetail = (g, b, o) => { const pc = o.pants ?? "#3b3f52", py = b.y1 - 46;
