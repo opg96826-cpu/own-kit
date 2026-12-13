@@ -7851,7 +7851,7 @@ def _iron25(mat, sat, val, tint):
     return mat
 
 try:
-    _iron25(IRON, 0.34, 0.92, (0.86, 0.79, 0.72, 1.0))
+    _iron25(IRON, 0.46, 0.84, (0.88, 0.76, 0.65, 1.0))  # v25.1 proof: too pale lavender
     _IRON_DARK25 = IRON.copy()
     _IRON_DARK25.name = 'iron25_dark'
     # darken the clone's inserted HS value further (braces/arch depth)
@@ -7980,7 +7980,7 @@ def apply_shot_light(sid):
         # (0.465 vs cluster 0.470) gets a touch only.
         if 'hs' in _GRADE7:
             _GRADE7['hs'].inputs['Saturation'].default_value += \
-                0.015 if sid == 'cheer' else 0.05
+                0.06 if sid == 'cheer' else 0.11  # v25.1 proof sat -0.032
     except Exception as _e:
         print('e25 WARN rim/sat apply failed:', _e)
 
