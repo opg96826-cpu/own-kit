@@ -456,3 +456,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v31 (Dec 13, 2026) — PUSH TO 9.9 round 8
 - No new assets (279 unchanged), cards unchanged (862). Captions pixel-audited (y74.01%, h3.91% incl outline, 1.40 words) + gapless presence (99.3% corpus; mean dur 0.522 = corpus mean 0.53). blender/parts/e_cards_cam_v31.py: rim micro up all shots, sightline pigeons/planters, festoon glow micro. Grade EXACT untouched.
+
+## v32 (Dec 13, 2026) — PUSH TO 9.9 round 9
+- No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v32.py: rim final nudge, sightline lamps/bollards/bunting, festoon glow final. Grade + captions EXACT untouched.
