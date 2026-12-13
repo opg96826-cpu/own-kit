@@ -468,3 +468,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v35 (Dec 13, 2026) — PUSH TO 9.9 round 12
 - No new assets (279 unchanged), cards re-exported (862). Tiny Hourglass deeper costume construction in web/toon.js: collar trim band, shoulder epaulettes, side-seam trim, diagonal satchel strap + buckle (tee/hoodie), stronger cylinder form shading. blender/parts/e_cards_cam_v35.py: crowd repositioned to mid-ground rows behind cast (v35.1, proof1 edge placement hidden), grade sat 0.465->0.457 trim, wide/hero warmth settle. Captions shadow 3->4 micro, timing EXACT untouched.
+
+## v36 (Dec 13, 2026) — PUSH TO 9.9 round 13
+- No new assets (279 unchanged), cards re-exported (862). Tiny Hourglass costume micro-push in web/toon.js layer36: waist belt + brass buckle detail, pocket flaps, sleeve cuff bands, placket buttons. blender/parts/e_cards_cam_v36.py: crowd left-flank rows (11) into plaza sightlines + de-pawn hem bands/caps on all crowd, wide warmth +0.042->~+0.03 cool CB, batch sat trim to corpus 0.457. Captions visual polish only (spacing 1->2, soft alpha shadow 4->5; pixel-verified y74.06%/h3.91%, timing/words/position EXACT untouched).

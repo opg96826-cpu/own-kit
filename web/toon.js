@@ -2983,6 +2983,46 @@ for (const [name, base, trim] of [
   const orig35 = OUTFIT[name];
   OUTFIT[name] = (g, b, o) => { orig35(g, b, o); layer35(g, b, name === "vest" ? base : (o.top ?? base), trim, name); };
 }
+// v36 Tiny Hourglass micro-push: waist belt + brass buckle detail,
+// pocket flaps with trim, sleeve cuff bands at torso edges, placket
+// buttons — layered construction reads at MS, bold ink, muted palette.
+const layer36 = (g, b, base, trim, name) => {
+  const dark = mulc(base, 0.52);
+  // sleeve cuff bands (trim stripe + stitch) at both torso edges
+  for (const s of [-1, 1]) {
+    P(g, [[b.cx + s * 84, b.y0 + 86], [b.cx + s * 99, b.y0 + 92], [b.cx + s * 97, b.y0 + 118], [b.cx + s * 82, b.y0 + 112]]);
+    fillLine(g, dark, 3);
+    line(g, [[b.cx + s * 83, b.y0 + 104], [b.cx + s * 98, b.y0 + 110]], 2.6, trim);
+    // pocket flap with trim edge + button
+    const px = b.cx + s * 52, py = b.y1 - 176;
+    P(g, [[px - 24, py], [px + 24, py], [px + 20, py + 26], [px - 20, py + 26]]);
+    fillLine(g, mulc(base, 0.72), 3);
+    line(g, [[px - 21, py + 21], [px + 21, py + 21]], 2.4, trim);
+    btn(g, px, py + 11, trim, 3.6);
+  }
+  // placket buttons offset from satchel strap line
+  for (let i = 0; i < 3; i++) btn(g, b.cx + 30, b.y0 + 96 + i * 34, trim, 4);
+  // waist belt band + brass buckle (frame, inner, pin)
+  const by = b.y1 - 124;
+  g.fillStyle = "#3d2c20"; g.fillRect(b.x0 - 20, by, b.w + 40, 19);
+  line(g, [[b.x0 - 20, by], [b.x1 + 20, by]], 3.4);
+  line(g, [[b.x0 - 20, by + 19], [b.x1 + 20, by + 19]], 3.4);
+  stitch(g, [[b.x0 - 14, by + 5], [b.x1 + 14, by + 5]], "rgba(232,220,192,0.5)");
+  P(g, [[b.cx - 17, by - 3], [b.cx + 17, by - 3], [b.cx + 17, by + 22], [b.cx - 17, by + 22]]);
+  fillLine(g, "#c9a24e", 3);
+  P(g, [[b.cx - 10, by + 3], [b.cx + 10, by + 3], [b.cx + 10, by + 16], [b.cx - 10, by + 16]]);
+  fillLine(g, "#3d2c20", 0);
+  line(g, [[b.cx, by + 3], [b.cx + 9, by + 9.5]], 3, "#c9a24e");
+};
+for (const [name, base, trim] of [
+  ["tee", "#46688c", "#e8dcc0"],
+  ["vest", "#c97a34", "#f0e2c4"],
+  ["dress", "#7d4473", "#e5c158"],
+  ["hoodie", "#35755a", "#f0ead8"],
+]) {
+  const orig36 = OUTFIT[name];
+  OUTFIT[name] = (g, b, o) => { orig36(g, b, o); layer36(g, b, name === "vest" ? base : (o.top ?? base), trim, name); };
+}
 HATS.flatcap = (g, cx, cy, o) => { const c = o.hatCol ?? "#6b5a48"; g.save(); g.translate(cx, cy - 12); g.rotate(-5 * D2R);
   const top = [[-84, -62], ...qc([-84, -62], [-92, -128], [10, -126]), ...qc([10, -126], [104, -120], [96, -62]), ...qc([96, -62], [10, -74], [-84, -62])];
   softShade(g, top, 0, -100, 95, c, mulc(c, 0.7)); clip(g, top, () => { for (let i = -5; i <= 5; i++) line(g, [[i * 18, -130], [i * 20, -60]], 1.6, mulc(c, 0.8)); });
