@@ -435,3 +435,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v24 (Dec 13, 2026) — PUSH TO 9.9
 - No new assets (279 files unchanged). Character transform toward reference close-ups: web/story.js wider/flatter bean heads (124-129 x 76-78); web/toon.js ref-bold ink 6.6->8.4, smaller/lower face cluster (0.94->0.87), stronger body form shading (side+bottom gradients), plain dark feet, hat fit for wider head. blender/parts/e_cards_cam_v24.py: per-shot character-card light tint (sunset hero/cheer warm, day neutral-cool — cards sit in scene light), foreground branch framing silhouettes, midground haze veils, distant birds. Cards re-exported: 862, data/frames.json regenerated (315 frames).
+
+## v25 (Dec 13, 2026) — PUSH TO 9.9 round 2
+- No new assets (279 files unchanged). blender/parts/e_cards_cam_v25.py: tower iron weathered brown-grey (desat/tint, darker braces/arch, metallic down), leaf materials deepened/desaturated (deep cores cut further), fg branch lollipops removed, card sun-side rim light per shot + stronger contact shadows, grade sat compensation toward corpus 0.457, pigeons + festoon string lights + extra cafe parasol. blender/parts/f_drive.py syncs RIMIMG node per frame. Cards unchanged (862).

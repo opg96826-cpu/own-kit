@@ -26,6 +26,8 @@ def apply(f, st):
         path = os.path.join(DATA, 'cards', f"c{a['id']}.webp")
         if path not in IMG_CACHE: IMG_CACHE[path] = bpy.data.images.load(path, check_existing=True)
         o.active_material.node_tree.nodes['IMG'].image = IMG_CACHE[path]; used.add(path)
+        _rim = o.active_material.node_tree.nodes.get('RIMIMG')
+        if _rim is not None: _rim.image = IMG_CACHE[path]
     for j in range(len(st['actors']), len(CARDS)): show(CARDS[j], False)
     return used
 if DEMO:   # no browser export: a slow orbit over each example set, 3 stills each
