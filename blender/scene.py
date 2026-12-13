@@ -8447,9 +8447,19 @@ def apply_shot_light(sid):
         sun.data.angle = 0.28 if sid in ('hero', 'cheer') else 0.08
         # fill slightly cool so shadows read slate, never crushed
         fill.data.color = (0.86, 0.92, 1.0)
-        # grade: batch sat 0.453 -> corpus 0.457, segments held
+        # grade: foliage desat pulled same-frame sat -0.016 (proof2);
+        # compensate to corpus 0.457, warm day segments back
         if 'hs' in _GRADE7 and sid != 'cheer':
-            _GRADE7['hs'].inputs['Saturation'].default_value += 0.008
+            _GRADE7['hs'].inputs['Saturation'].default_value += 0.030
+        if _CB10 is not None and sid in ('wide', 'hook'):
+            _mul28 = (1.022, 1.0, 0.978, 1.0) if sid == 'wide' \
+                else (1.010, 1.0, 0.990, 1.0)
+            for _idx in (8, 6):
+                _cur = _CB10.inputs[_idx].default_value
+                _m = _mul28 if _idx == 8 else tuple(
+                    1.0 + (_x - 1.0) * 0.5 for _x in _mul28)
+                _CB10.inputs[_idx].default_value = tuple(
+                    _cur[_j] * _m[_j] for _j in range(4))
     except Exception as _e:
         print('e28 WARN light/grade failed:', _e)
 
