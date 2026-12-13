@@ -8516,11 +8516,6 @@ for _i, (_bx, _bw, _bh) in enumerate(zip(b_xs, b_ws, b_hs)):
         _plane12('v29_smoke', (0.55 + _k * 0.45, 0.30 + _k * 0.16),
                  _smoke29, (_sx + _k * 0.22, _sy, FRONT_Z - 0.6))
         _bump29('smoke')
-_sheen29 = mat_fade('#dfe8ee'); set_alpha(_sheen29, 0.10)
-for _k in range(14):  # damp sheen patches on paved plaza, NO grass
-    _plane12('v29_sheen', (R29.uniform(0.7, 1.6), R29.uniform(0.25, 0.5)),
-             _sheen29, (R29.uniform(-5.5, 5.5), 0.02, R29.uniform(2.5, 6.5)))
-    _bump29('sheen')
 
 # ---- 3. CHARACTER INTEGRATION: day rim up, shadows grounded ----
 try:
@@ -8544,18 +8539,24 @@ def apply_shot_light(sid):
     try:
         if 'hs' in _GRADE7:
             _GRADE7['hs'].inputs['Saturation'].default_value += \
-                0.020 if sid == 'cheer' else 0.055
+                0.040 if sid == 'cheer' else 0.090
         if _CB10 is not None:
             if sid == 'heat':
-                for _idx, _mul in ((8, (1.030, 1.0, 0.970, 1.0)),
-                                   (6, (1.015, 1.0, 0.985, 1.0)),
-                                   (4, (1.006, 1.0, 0.994, 1.0))):
+                for _idx, _mul in ((8, (1.018, 1.0, 0.982, 1.0)),
+                                   (6, (1.009, 1.0, 0.991, 1.0)),
+                                   (4, (1.004, 1.0, 0.996, 1.0))):
+                    _cur = _CB10.inputs[_idx].default_value
+                    _CB10.inputs[_idx].default_value = tuple(
+                        _cur[_j] * _mul[_j] for _j in range(4))
+            elif sid == 'hook':
+                for _idx, _mul in ((8, (1.008, 1.0, 0.992, 1.0)),
+                                   (6, (1.004, 1.0, 0.996, 1.0))):
                     _cur = _CB10.inputs[_idx].default_value
                     _CB10.inputs[_idx].default_value = tuple(
                         _cur[_j] * _mul[_j] for _j in range(4))
             elif sid == 'wide':
-                for _idx, _mul in ((8, (1.016, 1.0, 0.984, 1.0)),
-                                   (6, (1.008, 1.0, 0.992, 1.0))):
+                for _idx, _mul in ((8, (1.028, 1.0, 0.972, 1.0)),
+                                   (6, (1.014, 1.0, 0.986, 1.0))):
                     _cur = _CB10.inputs[_idx].default_value
                     _CB10.inputs[_idx].default_value = tuple(
                         _cur[_j] * _mul[_j] for _j in range(4))
