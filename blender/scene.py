@@ -8949,16 +8949,19 @@ try:
                  '#7d4a4a', '#4a5a6a')]
     for _m35 in _crowd35:
         set_alpha(_m35, 0.97)
+    # proof1: edge placement still hidden behind props/trees.
+    # Mid-ground rows behind cast (Tiny Hourglass army read):
+    # heads peek between/around cast in MS, full row in wide.
     _spots35 = []
-    for _i35 in range(14):   # left plaza edge, receding
-        _spots35.append((-3.1 - _i35 * 0.34, -1.7 - _i35 * 0.16))
-    for _i35 in range(14):   # right plaza edge, receding
-        _spots35.append((3.2 + _i35 * 0.34, -1.8 - _i35 * 0.16))
-    for _i35 in range(13):   # back row in tower-flank gaps
-        _x35 = -4.8 + _i35 * 0.8
-        if abs(_x35) < 1.7:
+    for _i35 in range(13):   # front crowd row
+        _spots35.append((-3.3 + _i35 * 0.55, -2.05))
+    for _i35 in range(12):   # back crowd row, offset
+        _spots35.append((-3.05 + _i35 * 0.55, -2.85))
+    for _i35 in range(10):   # third row, tower-flank gaps
+        _x35 = -3.6 + _i35 * 0.8
+        if abs(_x35) < 1.2:
             continue
-        _spots35.append((_x35, -3.9 - (_i35 % 2) * 0.5))
+        _spots35.append((_x35, -3.7))
     for _i35, (_x35, _z35) in enumerate(_spots35):
         _x35 += _R35.uniform(-0.14, 0.14)
         _z35 += _R35.uniform(-0.18, 0.18)
