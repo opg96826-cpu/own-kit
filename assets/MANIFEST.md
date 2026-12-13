@@ -447,3 +447,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v28 (Dec 13, 2026) — PUSH TO 9.9 round 5
 - No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v28.py: asset-tree foliage deepened (274 slots, 6 materials, HueSat sat x0.72/val x0.66 + deep-green multiply; trunk/bark untouched), facade cues (window reveal shadows, varied glass tints, sill grime, stone variation patches, corner quoins), lighting (sun angle day 0.08/sunset 0.28 softer shadows, cool slate fill, glare mix -0.94->-0.92), grade sat +0.008 non-cheer toward corpus 0.457.
+
+## v29 (Dec 13, 2026) — PUSH TO 9.9 round 6
+- No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v29.py: grade sat +0.055 non-cheer/+0.020 cheer to corpus 0.457, heat warmth +0.152->~+0.19, wide +0.006->~+0.03 (hook/hero/cheer warmth held); facade lit windows + mullion crosses, chimney smoke wisps, plaza sheen; day rim up, contact shadows grounded. Camera fov hook/heat 44->45, cheer 42->43 (uncrop group edges; story.js + frames.json 170 patched). Captions outline 8->9, shadow 2->3.
