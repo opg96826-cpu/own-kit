@@ -8297,6 +8297,12 @@ def _deep_foliage28(m):
     c = m.copy(); c.name = m.name + '_v28F'
     try:
         nt = c.node_tree
+        # tame pre-existing neon boosts (leaf7 sat 2.1/val 1.22,
+        # leaf8_core sat 2.0) before adding our deepen chain
+        for _n in nt.nodes:
+            if _n.bl_idname == 'ShaderNodeHueSaturation':
+                _n.inputs['Saturation'].default_value *= 0.45
+                _n.inputs['Value'].default_value *= 0.75
         b = nt.nodes.get('Principled BSDF')
         if b is not None:
             bc = b.inputs['Base Color']
@@ -8317,7 +8323,7 @@ def _deep_foliage28(m):
             nt.links.new(hs.outputs['Color'], mul.inputs[1])
             nt.links.new(mul.outputs[0], bc)
             try:
-                b.inputs['Emission Strength'].default_value *= 0.4
+                b.inputs['Emission Strength'].default_value *= 0.25
             except Exception:
                 pass
     except Exception as _e:
@@ -8332,8 +8338,8 @@ _n28 = 0
 for _o in S.objects:
     if _o.type != 'MESH' or not _o.data or not hasattr(_o.data, 'materials'):
         continue
-    if _o.name.startswith(('leafcard', 'leafcore')):
-        continue  # already deepened v22-v27
+    if _o.name.startswith(('leafcard22', 'leafcore23')):
+        continue  # already deepened v22-v27; leafcard7 shell included
     _chain = []
     _p = _o
     while _p is not None:
