@@ -8827,12 +8827,19 @@ _orig34_apply = apply_shot_light
 def apply_shot_light(sid):
     _orig34_apply(sid)
     try:
-        if 'hs' in _GRADE7 and sid != 'cheer':
-            _GRADE7['hs'].inputs['Saturation'].default_value -= 0.010
-        if _CB10 is not None and sid == 'hook':
-            for _idx, _mul in ((8, (1.010, 1.0, 0.990, 1.0)),
-                               (6, (1.005, 1.0, 0.995, 1.0)),
-                               (4, (1.002, 1.0, 0.998, 1.0))):
+        # proof1: hook +0.059 exact; white clouds pulled sat down
+        # (proof subset 0.432) + hero warmth to +0.181 -> compensate
+        if 'hs' in _GRADE7:
+            _GRADE7['hs'].inputs['Saturation'].default_value += \
+                0.010 if sid == 'cheer' else 0.050
+        if _CB10 is not None and sid in ('hook', 'hero', 'wide'):
+            _muls34 = {'hook': ((8, (1.010, 1.0, 0.990, 1.0)),
+                                (6, (1.005, 1.0, 0.995, 1.0)),
+                                (4, (1.002, 1.0, 0.998, 1.0))),
+                       'hero': ((8, (1.008, 1.0, 0.992, 1.0)),
+                                (6, (1.004, 1.0, 0.996, 1.0))),
+                       'wide': ((8, (0.996, 1.0, 1.004, 1.0)),)}[sid]
+            for _idx, _mul in _muls34:
                 _cur = _CB10.inputs[_idx].default_value
                 _CB10.inputs[_idx].default_value = tuple(
                     _cur[_j] * _mul[_j] for _j in range(4))
@@ -8844,11 +8851,15 @@ def apply_shot_light(sid):
 # NOT took: caption position / golden grade / character size —
 # 50K measured values govern (y74%, segment warmth, framing).
 try:
-    _cloud34 = mat_fade('#f7f3ea'); set_alpha(_cloud34, 0.94)
-    _cloud34b = mat_fade('#e9e2d4'); set_alpha(_cloud34b, 0.90)
-    for _cx34, _cy34, _s34 in ((-15, 16.5, 1.15), (-6, 19, 0.9),
-                               (4, 17.5, 1.3), (13, 20, 1.0),
-                               (19, 15.5, 0.8), (-20, 20.5, 0.85)):
+    _cloud34 = mat_fade('#f9ecdc'); set_alpha(_cloud34, 0.88)
+    _cloud34b = mat_fade('#eeddc8'); set_alpha(_cloud34b, 0.84)
+    for _cm34 in (_cloud34, _cloud34b):  # warm self-light: no blue-grey sunset blobs (proof1)
+        _cb34 = _cm34.node_tree.nodes['Principled BSDF']
+        _cb34.inputs['Emission Color'].default_value = hexc('#f3ddc2')
+        _cb34.inputs['Emission Strength'].default_value = 0.38
+    for _cx34, _cy34, _s34 in ((-15, 18.5, 0.98), (-6, 21, 0.78),
+                               (4, 19.5, 1.1), (13, 22, 0.86),
+                               (19, 17.5, 0.7), (-20, 22.5, 0.74)):
         for _dx34, _dy34, _r34 in ((0, 0, 2.2), (-2.0, -0.35, 1.55),
                                    (2.0, -0.3, 1.7), (-0.9, 0.65, 1.5),
                                    (1.0, 0.7, 1.35)):
