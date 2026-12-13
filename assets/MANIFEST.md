@@ -477,3 +477,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v38 (Dec 13, 2026) — PUSH TO 9.9 round 15
 - No new assets (279 unchanged), cards unchanged (862). Atmosphere/world micro: blender/parts/e_cards_cam_v38.py 90 emissive dust motes in sun sightlines, edge planters (4) + crates (3) framing sightlines, rim x1.01. Grade EXACT untouched, captions timing EXACT untouched.
+
+## v39 (Dec 13, 2026) — PUSH TO 9.9 round 16
+- No new assets (279 unchanged), cards unchanged (862). Micro: blender/parts/e_cards_cam_v39.py rim x1.01, 140 warm leaf-litter discs on plaza edges, 6 window flower boxes in facade sightlines. Grade EXACT untouched, captions timing EXACT untouched.
