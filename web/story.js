@@ -45,16 +45,16 @@ const CAMS = {
   // v14: push-in (scale) or near-locked only — zero lateral translation.
   // Endpoints sit on the view axis (pos lerps toward fixed look).
   hook: [ // MS slow push, widened (pooled char ~38-44% height)
-    { f: 0, pos: [2.35, 1.95, 11.5], look: [0.28, 1.42, 2.8], fov: 45 },
-    { f: 49, pos: [2.2, 1.9, 10.8], look: [0.28, 1.42, 2.8], fov: 45 },
+    { f: 0, pos: [2.35, 1.95, 11.5], look: [0.02, 1.62, 2.8], fov: 45 },
+    { f: 49, pos: [2.2, 1.9, 10.8], look: [0.02, 1.62, 2.8], fov: 45 },
   ],
   aerial: [ // wide establishing, near-locked slow push (was flyover truck/crane)
     { f: 50, pos: [6.6, 4.4, 15.2], look: [0.0, 3.4, -1.5], fov: 52 },
     { f: 104, pos: [6.25, 4.3, 14.35], look: [0.0, 3.4, -1.5], fov: 52 },
   ],
   heat: [ // MS slow push from left angle (was truck right)
-    { f: 105, pos: [-2.3, 1.95, 11.3], look: [0.28, 1.42, 2.8], fov: 45 },
-    { f: 164, pos: [-2.15, 1.9, 10.6], look: [0.28, 1.42, 2.8], fov: 45 },
+    { f: 105, pos: [-2.3, 1.95, 11.3], look: [0.02, 1.62, 2.8], fov: 45 },
+    { f: 164, pos: [-2.15, 1.9, 10.6], look: [0.02, 1.62, 2.8], fov: 45 },
   ],
   diagram: [ // push-in on thermometer only (was push + truck)
     { f: 165, pos: [0.55, 2.0, 7.6], look: [-1.35, 1.28, 1.7], fov: 42 },
@@ -66,8 +66,8 @@ const CAMS = {
     { f: 254, pos: [4.4, 2.9, 16.8], look: [0.1, 5.2, -6], fov: 46 },
   ],
   cheer: [ // MS slow push (was group truck); internal beats carry pacing
-    { f: 255, pos: [2.3, 1.9, 11.1], look: [0.28, 1.38, 2.9], fov: 43 },
-    { f: 314, pos: [2.15, 1.85, 10.4], look: [0.28, 1.38, 2.9], fov: 43 },
+    { f: 255, pos: [2.3, 1.9, 11.1], look: [0.02, 1.18, 2.9], fov: 45 },
+    { f: 314, pos: [2.15, 1.85, 10.4], look: [0.02, 1.18, 2.9], fov: 45 },
   ],
 };
 export const camAt = (f, sid) => {
@@ -84,7 +84,7 @@ export const camAt = (f, sid) => {
   c.roll = c.roll || 0; // v14: no roll oscillation (reference translation ~0)
   // v27 pacing: internal reframe beats (punch-in, held) so a visual beat
   // lands <=2.5s apart inside long shots (50K: ASL 4.05s, beats <=2.5s).
-  const PUNCH = { hook: [25, 3], aerial: [78, 3.5], heat: [135, 3], diagram: [180, 1.5], hero: [225, 2.5], cheer: [285, 1.5] }; // v30: diagram+cheer beats
+  const PUNCH = { hook: [25, 3], aerial: [78, 3.5], heat: [128, 3], diagram: [180, 1.5], hero: [218, 2.5], cheer: [278, 1.5] }; // v30: diagram+cheer beats
   const P = PUNCH[S.id];
   if (P && f > P[0]) c.fov = q(c.fov - P[1] * smooth((f - P[0]) / 6));
   if (f >= 288 && f < 295) { const d = f - 288, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag

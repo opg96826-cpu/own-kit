@@ -459,3 +459,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v32 (Dec 13, 2026) — PUSH TO 9.9 round 9
 - No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v32.py: rim final nudge, sightline lamps/bollards/bunting, festoon glow final. Grade + captions EXACT untouched.
+
+## v33 (Dec 13, 2026) — PUSH TO 9.9 round 10
+- No new assets (279 unchanged), cards unchanged (862). Camera/pacing: story.js MS look recentered to 50K head centroid (x0.50/y0.42), cheer fov 43->45, punch beats earlier; frames.json patched (230). blender/parts/e_cards_cam_v33.py: rim micro. Grade + captions EXACT untouched.
