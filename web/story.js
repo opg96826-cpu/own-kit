@@ -87,6 +87,9 @@ export const camAt = (f, sid) => {
   const PUNCH = { hook: [25, 3], aerial: [78, 3.5], heat: [128, 3], diagram: [180, 1.5], hero: [218, 2.5], cheer: [278, 1.5] }; // v30: diagram+cheer beats
   const P = PUNCH[S.id];
   if (P && f > P[0]) c.fov = q(c.fov - P[1] * smooth((f - P[0]) / 6));
+  const PUNCH2 = { heat: [150, 1], hero: [240, 1] }; // v34 pacing: 2nd beat in longest shots
+  const P2 = PUNCH2[S.id];
+  if (P2 && f > P2[0]) c.fov = q(c.fov - P2[1] * smooth((f - P2[0]) / 6));
   if (f >= 288 && f < 295) { const d = f - 288, s = (d % 2 ? -1 : 1) * 0.03 * (1 - d / 7); c.roll = (c.roll || 0) + s * 20; } // impact micro-shake on stretch gag
   return c;
 };
