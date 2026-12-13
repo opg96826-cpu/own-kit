@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Captions from data/words.json: 1.40 words/card, cap height 3.8% frame
 height (Lilita One 118px @1920 -> cap ~73px), white + 7px black stroke,
-anchor x50% y74% (540,1421), sync = word start. v14 (50K measured): hold
-0.35->0.28s, card duration mean 0.48->0.465s toward measured median 0.43s."""
+anchor x50% y74% (540,1421), sync = word start. v14 (50K measured): hold 0.28->0.22s (v26), card mean ->~0.44s toward measured median 0.43s."""
 import json, os
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 words = json.load(open(os.path.join(root, 'data/words.json')))
@@ -17,13 +16,13 @@ def ts(t):
 lines = ["[Script Info]","ScriptType: v4.00+","PlayResX: 1080","PlayResY: 1920","",
 "[V4+ Styles]",
 "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-"Style: W,Lilita One,118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,1,0,1,7,0,5,40,40,0,1","",
+"Style: W,Lilita One,118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,1,0,1,8,2,5,40,40,0,1","",
 "[Events]","Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for gi, g in enumerate(groups):
     start = words[g[0]]['s']
     # end at next card start (gapless within phrase) else last word end + 0.35 hold, capped before next start
     nxt = words[groups[gi+1][0]]['s'] if gi+1 < len(groups) else None
-    end = words[g[-1]]['e'] + 0.28
+    end = words[g[-1]]['e'] + 0.22
     if nxt is not None: end = min(end, nxt)
     if end <= start: end = start + 0.2
     text = ' '.join(words[i]['w'] for i in g)

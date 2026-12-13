@@ -438,3 +438,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v25 (Dec 13, 2026) — PUSH TO 9.9 round 2
 - No new assets (279 files unchanged). blender/parts/e_cards_cam_v25.py: tower iron weathered brown-grey (desat/tint, darker braces/arch, metallic down), leaf materials deepened/desaturated (deep cores cut further), fg branch lollipops removed, card sun-side rim light per shot + stronger contact shadows, grade sat compensation toward corpus 0.457, pigeons + festoon string lights + extra cafe parasol. blender/parts/f_drive.py syncs RIMIMG node per frame. Cards unchanged (862).
+
+## v26 (Dec 13, 2026) — PUSH TO 9.9 round 3
+- No new assets (279 unchanged). blender/parts/e_cards_cam_v26.py: grade sat lift toward corpus 0.457, heat warmth settle +0.250->~+0.20, cheer warmth to cluster +0.197, left canopy leaf cards deepened (darker clones), facade string courses/rain streaks/chimney pots, plaza cracks/puddles/paper bits, card costume saturation 0.83->0.88. Captions: hold 0.28->0.22s (mean ~0.44s vs measured median 0.43s), outline 8 + shadow 2. Camera fov variety (hook/heat 44, aerial 52, cheer 40; push-in held), frames.json patched to match. Cards unchanged (862).
