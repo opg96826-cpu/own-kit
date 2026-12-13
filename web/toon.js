@@ -2742,8 +2742,8 @@ const rickBody = (g, o, opts = {}) => {
   });
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
   // v34 Tiny Hourglass form shading: light centre/top, darker sides (cylinder volume, not flat fill)
-  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(26,12,36,0.30)"); shg.addColorStop(0.30, "rgba(255,255,255,0.17)"); shg.addColorStop(0.52, "rgba(255,255,255,0.05)"); shg.addColorStop(0.78, "rgba(26,12,36,0.10)"); shg.addColorStop(1, "rgba(26,12,36,0.40)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
-  const shv = g.createLinearGradient(0, bodyTop, 0, bodyBot); shv.addColorStop(0, "rgba(255,255,255,0.07)"); shv.addColorStop(0.72, "rgba(0,0,0,0)"); shv.addColorStop(1, "rgba(20,10,28,0.26)"); g.fillStyle = shv; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
+  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(26,12,36,0.38)"); shg.addColorStop(0.16, "rgba(26,12,36,0.12)"); shg.addColorStop(0.32, "rgba(255,255,255,0.23)"); shg.addColorStop(0.52, "rgba(255,255,255,0.06)"); shg.addColorStop(0.78, "rgba(26,12,36,0.14)"); shg.addColorStop(1, "rgba(26,12,36,0.48)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
+  const shv = g.createLinearGradient(0, bodyTop, 0, bodyBot); shv.addColorStop(0, "rgba(255,255,255,0.10)"); shv.addColorStop(0.72, "rgba(0,0,0,0)"); shv.addColorStop(1, "rgba(20,10,28,0.32)"); g.fillStyle = shv; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
   inkRing(g, pill, 8.4 * weight, 0.45, Math.PI * 0.5, FC); // v24 ref-bold ink
   [[-1, L, propL], [1, R, propR]].forEach(([s, p, pr]) => { if (front.has(pname(p))) drawArm(s, p, pr); });
@@ -2937,6 +2937,51 @@ for (const [name, base, trim, dy] of [
 ]) {
   const orig34 = OUTFIT[name];
   OUTFIT[name] = (g, b, o) => { orig34(g, b, o); hemBand34(g, b, o.top && name !== "vest" ? o.top : base, trim, b.y1 + dy); };
+}
+// v35 Tiny Hourglass deeper construction: layered collar band + shoulder
+// epaulettes + side-seam trim + diagonal satchel strap (tee/hoodie) —
+// every piece bold-inked, trim per role, reads at MS like their kit.
+const layer35 = (g, b, base, trim, name) => {
+  const dark = mulc(base, 0.58);
+  // collar band with trim diamonds
+  g.fillStyle = dark; g.fillRect(b.x0 - 20, b.y0 + 18, b.w + 40, 17);
+  line(g, [[b.x0 - 20, b.y0 + 18], [b.x1 + 20, b.y0 + 18]], 3.4);
+  line(g, [[b.x0 - 20, b.y0 + 35], [b.x1 + 20, b.y0 + 35]], 3.4);
+  for (let x = b.cx - 65; x <= b.cx + 65; x += 26) {
+    P(g, [[x, b.y0 + 21.5], [x + 6.5, b.y0 + 26.5], [x, b.y0 + 31.5], [x - 6.5, b.y0 + 26.5]]);
+    fillLine(g, trim, 2);
+  }
+  // shoulder epaulettes with trim edge + button
+  for (const s of [-1, 1]) {
+    P(g, [[b.cx + s * 50, b.y0 + 40], [b.cx + s * 97, b.y0 + 52], [b.cx + s * 95, b.y0 + 70], [b.cx + s * 52, b.y0 + 60]]);
+    fillLine(g, dark, 3.2);
+    line(g, [[b.cx + s * 52, b.y0 + 57], [b.cx + s * 95, b.y0 + 67]], 2.6, trim);
+    btn(g, b.cx + s * 60, b.y0 + 50, trim, 4);
+  }
+  // side-seam trim + stitch (layered panel read)
+  for (const s of [-1, 1]) {
+    line(g, qc([b.cx + s * 80, b.y0 + 74], [b.cx + s * 88, b.y0 + 140], [b.cx + s * 84, b.y1 - 30]), 3, dark);
+    stitch(g, qc([b.cx + s * 73, b.y0 + 74], [b.cx + s * 81, b.y0 + 140], [b.cx + s * 77, b.y1 - 30]), "rgba(246,241,230,0.55)");
+  }
+  // diagonal satchel strap + buckle (prop integration, tourist/kid)
+  if (name === "tee" || name === "hoodie") {
+    P(g, [[b.cx - 78, b.y0 + 44], [b.cx - 58, b.y0 + 38], [b.cx + 66, b.y1 - 84], [b.cx + 46, b.y1 - 78]]);
+    fillLine(g, "#4a3428", 3);
+    stitch(g, [[b.cx - 68, b.y0 + 42], [b.cx + 56, b.y1 - 80]], "rgba(232,220,192,0.6)");
+    P(g, [[b.cx - 4, b.y0 + 118], [b.cx + 18, b.y0 + 112], [b.cx + 22, b.y0 + 130], [b.cx, b.y0 + 136]]);
+    fillLine(g, "#c9a24e", 2.6);
+    P(g, [[b.cx + 3, b.y0 + 120], [b.cx + 14, b.y0 + 117], [b.cx + 16, b.y0 + 127], [b.cx + 5, b.y0 + 130]]);
+    fillLine(g, "#4a3428", 0);
+  }
+};
+for (const [name, base, trim] of [
+  ["tee", "#46688c", "#e8dcc0"],
+  ["vest", "#c97a34", "#f0e2c4"],
+  ["dress", "#7d4473", "#e5c158"],
+  ["hoodie", "#35755a", "#f0ead8"],
+]) {
+  const orig35 = OUTFIT[name];
+  OUTFIT[name] = (g, b, o) => { orig35(g, b, o); layer35(g, b, name === "vest" ? base : (o.top ?? base), trim, name); };
 }
 HATS.flatcap = (g, cx, cy, o) => { const c = o.hatCol ?? "#6b5a48"; g.save(); g.translate(cx, cy - 12); g.rotate(-5 * D2R);
   const top = [[-84, -62], ...qc([-84, -62], [-92, -128], [10, -126]), ...qc([10, -126], [104, -120], [96, -62]), ...qc([96, -62], [10, -74], [-84, -62])];
