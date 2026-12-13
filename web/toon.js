@@ -2741,7 +2741,8 @@ const rickBody = (g, o, opts = {}) => {
     return [x * (1 + flare * t + shoulderBulge), y];
   });
   g.save(); P(g, pill); g.clip(); (OUTFIT[o.outfit ?? "tee"])(g, b, o);
-  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(255,255,255,0.13)"); shg.addColorStop(0.5, "rgba(0,0,0,0)"); shg.addColorStop(1, "rgba(26,12,36,0.34)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
+  // v34 Tiny Hourglass form shading: light centre/top, darker sides (cylinder volume, not flat fill)
+  const shg = g.createLinearGradient(-BW, 0, BW, 0); shg.addColorStop(0, "rgba(26,12,36,0.30)"); shg.addColorStop(0.30, "rgba(255,255,255,0.17)"); shg.addColorStop(0.52, "rgba(255,255,255,0.05)"); shg.addColorStop(0.78, "rgba(26,12,36,0.10)"); shg.addColorStop(1, "rgba(26,12,36,0.40)"); g.fillStyle = shg; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   const shv = g.createLinearGradient(0, bodyTop, 0, bodyBot); shv.addColorStop(0, "rgba(255,255,255,0.07)"); shv.addColorStop(0.72, "rgba(0,0,0,0)"); shv.addColorStop(1, "rgba(20,10,28,0.26)"); g.fillStyle = shv; g.fillRect(-BW - 10, bodyTop - 10, 2 * BW + 20, BH + 20);
   g.restore();
   inkRing(g, pill, 8.4 * weight, 0.45, Math.PI * 0.5, FC); // v24 ref-bold ink
@@ -2915,6 +2916,28 @@ OUTFIT.hoodie = (g, b, o) => { const c = o.top ?? "#35755a"; g.fillStyle = c; g.
   g.fillStyle = mulc(c, 0.8); g.fillRect(b.x0 - 20, b.y1 - 16, b.w + 40, 20);
   line(g, [[b.x0 - 20, b.y1 - 16], [b.x1 + 20, b.y1 - 16]], 2.6);
   for (let x = -84; x <= 84; x += 12) line(g, [[b.cx + x, b.y1 - 14], [b.cx + x, b.y1 + 2]], 2, mulc(c, 0.62)); };
+// v34 Tiny Hourglass costume construction: layered patterned hem band
+// (Greek-key style diamonds, bold ink, trim colour per role) over each
+// cast outfit — detail large enough to read at MS, muted palette.
+const hemBand34 = (g, b, base, trim, yTop) => {
+  g.fillStyle = mulc(base, 0.60); g.fillRect(b.x0 - 20, yTop, b.w + 40, 24);
+  line(g, [[b.x0 - 20, yTop], [b.x1 + 20, yTop]], 3.6);
+  line(g, [[b.x0 - 20, yTop + 24], [b.x1 + 20, yTop + 24]], 3.6);
+  for (let x = b.cx - 78; x <= b.cx + 78; x += 26) {
+    P(g, [[x, yTop + 4], [x + 9, yTop + 12], [x, yTop + 20], [x - 9, yTop + 12]]);
+    fillLine(g, trim, 2.4);
+    ell(g, x, yTop + 12, 2.2, 2.2, mulc(base, 0.45), 0);
+  }
+};
+for (const [name, base, trim, dy] of [
+  ["tee", "#46688c", "#e8dcc0", -72],
+  ["vest", "#c97a34", "#f0e2c4", -62],
+  ["dress", "#7d4473", "#e5c158", -50],
+  ["hoodie", "#35755a", "#f0ead8", -44],
+]) {
+  const orig34 = OUTFIT[name];
+  OUTFIT[name] = (g, b, o) => { orig34(g, b, o); hemBand34(g, b, o.top && name !== "vest" ? o.top : base, trim, b.y1 + dy); };
+}
 HATS.flatcap = (g, cx, cy, o) => { const c = o.hatCol ?? "#6b5a48"; g.save(); g.translate(cx, cy - 12); g.rotate(-5 * D2R);
   const top = [[-84, -62], ...qc([-84, -62], [-92, -128], [10, -126]), ...qc([10, -126], [104, -120], [96, -62]), ...qc([96, -62], [10, -74], [-84, -62])];
   softShade(g, top, 0, -100, 95, c, mulc(c, 0.7)); clip(g, top, () => { for (let i = -5; i <= 5; i++) line(g, [[i * 18, -130], [i * 20, -60]], 1.6, mulc(c, 0.8)); });
