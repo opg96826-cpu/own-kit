@@ -68,8 +68,8 @@ try:
         _spots36.append((-3.10 + _i36 * 0.52, -3.00))
     for _i36 in range(3):    # centre-left gap behind cast pairs
         _spots36.append((-1.30 + _i36 * 0.52, -3.45))
-    for _i36 in range(3):    # v36.3 left edge peek, clear of cast
-        _spots36.append((-3.15 + _i36 * 0.50, -1.35))
+    for _i36 in range(3):    # v36.4 left foreground plaza (only open
+        _spots36.append((-2.75 + _i36 * 0.50, 1.35))  # left sightline)
     for _i36, (_x36, _z36) in enumerate(_spots36):
         _figure36(_x36 + _R36.uniform(-0.10, 0.10),
                   _z36 + _R36.uniform(-0.14, 0.14), _i36)
