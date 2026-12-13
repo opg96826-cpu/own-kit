@@ -480,3 +480,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v39 (Dec 13, 2026) — PUSH TO 9.9 round 16
 - No new assets (279 unchanged), cards unchanged (862). Micro: blender/parts/e_cards_cam_v39.py rim x1.01, 140 warm leaf-litter discs on plaza edges, 6 window flower boxes in facade sightlines. Grade EXACT untouched, captions timing EXACT untouched.
+
+## v40 (Dec 13, 2026) — PUSH TO 9.9 round 17
+- No new assets (279 unchanged), cards unchanged (862). Micro: blender/parts/e_cards_cam_v40.py festoon bulb strings (54 warm emissive bulbs, bg sightlines), cafe awning scallop trim (25), pigeons (9, plaza edges), lamp hanging baskets (4). Grade EXACT untouched, captions timing EXACT untouched.
