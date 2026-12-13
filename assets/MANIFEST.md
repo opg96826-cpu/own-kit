@@ -465,3 +465,6 @@ None — all 279 files downloaded and verified (size + MD5 vs the Poly Haven /fi
 
 ## v34 (Dec 13, 2026) — PUSH TO 9.9 round 11
 - No new assets (279 unchanged), cards unchanged (862). blender/parts/e_cards_cam_v34.py: hook-only warm CB (warmth +0.037->~+0.06), sat trim non-cheer (0.459->0.457), rim micro. Pacing: 2nd punch beat heat f150/hero f240 (story.js + frames.json 58 patched). Captions timing EXACT untouched. v34.1 Tiny Hourglass supplement: puffy clouds, bg crowd, costume hem bands + form shading (cards re-exported 862). v34.2 proof fixes: cloud warm self-light, sat compensation.
+
+## v35 (Dec 13, 2026) — PUSH TO 9.9 round 12
+- No new assets (279 unchanged), cards re-exported (862). Tiny Hourglass deeper costume construction in web/toon.js: collar trim band, shoulder epaulettes, side-seam trim, diagonal satchel strap + buckle (tee/hoodie), stronger cylinder form shading. blender/parts/e_cards_cam_v35.py: crowd repositioned to mid-ground rows behind cast (v35.1, proof1 edge placement hidden), grade sat 0.465->0.457 trim, wide/hero warmth settle. Captions shadow 3->4 micro, timing EXACT untouched.
