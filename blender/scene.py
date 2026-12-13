@@ -9048,6 +9048,8 @@ try:
         _spots36.append((-3.80 + _i36 * 0.52, -3.10))
     for _i36 in range(3):    # centre-left gap behind cast pairs
         _spots36.append((-2.05 + _i36 * 0.52, -3.45))
+    for _i36 in range(3):    # v36.2 near left foreground, open plaza
+        _spots36.append((-3.85 + _i36 * 0.55, -1.10))
     for _i36, (_x36, _z36) in enumerate(_spots36):
         _figure36(_x36 + _R36.uniform(-0.10, 0.10),
                   _z36 + _R36.uniform(-0.14, 0.14), _i36)
