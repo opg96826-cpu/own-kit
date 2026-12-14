@@ -138,6 +138,14 @@ jobs:
       - name: Build scene from parts
         run: python3 blender/build.py
 
+      - name: Install EGL/Vulkan libs (always — cache-hit runners may lack libEGL)
+        run: |
+          if [ ! -e /usr/lib/x86_64-linux-gnu/libEGL.so.1 ] || [ ! -e /usr/share/vulkan/icd.d/lvp_icd.json -a ! -e /usr/share/vulkan/icd.d/lvp_icd.x86_64.json ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxrender1 libxrandr2 libxxf86vm1 libxfixes3 libxcursor1 mesa-vulkan-drivers
+          fi
+          ls /usr/lib/x86_64-linux-gnu/libEGL.so.1
+
       - name: Detect lavapipe Vulkan ICD
         run: |
           ls /usr/share/vulkan/icd.d/ || true
