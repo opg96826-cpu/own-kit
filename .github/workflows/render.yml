@@ -162,6 +162,7 @@ jobs:
             bash scripts/render_all.sh "${{ matrix.spec }}" "${{ needs.setup.outputs.scale }}" "${{ inputs.samples }}"
 
       - name: Upload frames
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: frames-shard-${{ matrix.shard }}
